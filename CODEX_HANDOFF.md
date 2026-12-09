@@ -45,5 +45,6 @@ This is a focused Farmer-role visual pass plus shared source changes; other role
 ## Build and release notes
 
 - Local debug APK output: `android/app/build/outputs/apk/debug/app-debug.apk` (ignored by Git).
-- Release build / EAS submission was not performed as part of this handoff.
+- A local release-variant build was attempted for a clean emulator preview, but failed because the host disk ran out of space while compiling Android native libraries. Generated `android/app/build/intermediates` was removed to reclaim space; the installed debug app and debug APK remain.
+- Release build / EAS submission was not completed as part of this handoff.
 - Keep backend credentials, `.env.local`, signing keys, and generated APK/AAB files out of source control.
