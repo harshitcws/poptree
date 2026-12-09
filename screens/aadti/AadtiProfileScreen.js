@@ -13,6 +13,7 @@ import {
 } from "../../components/FirebaseProfileSections";
 import useCurrentUserProfile from "../../hooks/useCurrentUserProfile";
 import HelpAboutCard from "../../components/HelpAboutCard";
+import ProfileMenuItem from "../../components/ProfileMenuItem";
 import useRoleProfileStats from "../../hooks/useRoleProfileStats";
 import {
   logoutAndRedirectToRoleSelection,
@@ -87,17 +88,7 @@ export default function AadtiProfileScreen({
 
       <View style={styles.card}>
         {ACCOUNT_ITEMS.map((item) => (
-          <TouchableOpacity
-            key={item.route}
-            style={styles.menuItem}
-            onPress={() =>
-              navigation.navigate(item.route)
-            }
-          >
-            <Text style={styles.menuText}>
-              {item.label}
-            </Text>
-          </TouchableOpacity>
+          <ProfileMenuItem key={item.route} label={item.label} accentColor={ACCENT_COLOR} onPress={() => navigation.navigate(item.route)} />
         ))}
       </View>
 

@@ -12,6 +12,7 @@ import {
 } from "../../components/FirebaseProfileSections";
 import useCurrentUserProfile from "../../hooks/useCurrentUserProfile";
 import HelpAboutCard from "../../components/HelpAboutCard";
+import ProfileMenuItem from "../../components/ProfileMenuItem";
 import {
   logoutAndRedirectToRoleSelection,
 } from "../../utils/userRoleSession";
@@ -47,60 +48,15 @@ export default function FarmerProfileScreen({ navigation }) {
       </Text>
 
       <View style={styles.card}>
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() =>
-            navigation.navigate("EditProfile")
-          }
-        >
-          <Text style={styles.menuText}>
-            Edit Profile
-          </Text>
-        </TouchableOpacity>
+        <ProfileMenuItem label="Edit Profile" accentColor={ACCENT_COLOR} onPress={() => navigation.navigate("EditProfile")} />
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() =>
-            navigation.navigate("MyListings")
-          }
-        >
-          <Text style={styles.menuText}>
-            My Listings
-          </Text>
-        </TouchableOpacity>
+        <ProfileMenuItem label="My Listings" accentColor={ACCENT_COLOR} onPress={() => navigation.navigate("MyListings")} />
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() =>
-            navigation.navigate("FarmerBids")
-          }
-        >
-          <Text style={styles.menuText}>
-            My Bids
-          </Text>
-        </TouchableOpacity>
+        <ProfileMenuItem label="My Bids" accentColor={ACCENT_COLOR} onPress={() => navigation.navigate("FarmerBids")} />
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() =>
-            navigation.navigate("Orders")
-          }
-        >
-          <Text style={styles.menuText}>
-            My Booking
-          </Text>
-        </TouchableOpacity>
+        <ProfileMenuItem label="My Booking" accentColor={ACCENT_COLOR} onPress={() => navigation.navigate("Orders")} />
 
-        <TouchableOpacity
-          style={styles.menuItem}
-          onPress={() =>
-            navigation.navigate("Settings")
-          }
-        >
-          <Text style={styles.menuText}>
-            Settings
-          </Text>
-        </TouchableOpacity>
+        <ProfileMenuItem label="Settings" accentColor={ACCENT_COLOR} onPress={() => navigation.navigate("Settings")} />
       </View>
 
             <HelpAboutCard />

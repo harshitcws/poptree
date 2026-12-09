@@ -12,6 +12,7 @@ Recent UX work in the working tree:
 - Farmer listing inputs scroll above the keyboard. The Location field was checked on the Android emulator with the keyboard open at a compact 360 dp viewport and remained visible. OTP, account-deletion, booking quantity, bid, bill, and trip forms now also use keyboard-aware layouts.
 - Android map directions now use the native navigation URI, after the previous web Maps URL was misrouted to Google Lens on the emulator.
 - Help/About information is grouped into a single profile card for each role.
+- Profile identity cards and account links now use a shared, compact visual treatment with clear icons and navigation affordances.
 
 Main files to continue from:
 
