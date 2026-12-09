@@ -1,0 +1,4 @@
+{
+  "functions": [{ "source": "functions", "codebase": "accounts", "ignore": ["node_modules", ".git", ".env*", "test", "*.log"] }],
+  "firestore": { "rules": "firestore.rules" }
+}

@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "PopTree",
+    "description": "PopTree is a digital marketplace for buying and selling poplar trees.",
+    "slug": "PopWoodApp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/poptree-icon.png",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "googleServicesFile": "./google-services.json",
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/poptree-adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.cws.popwoodai"
+    },
+    "web": {
+      "name": "PopTree",
+      "shortName": "PopTree",
+      "description": "PopTree - Buy & Sell Poplar Trees",
+      "favicon": "./assets/images/poptree-favicon.png",
+      "lang": "en",
+      "themeColor": "#ffffff",
+      "backgroundColor": "#f7faf7"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "72c2402f-c378-4c99-bcee-903a9ae8643e"
+      }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-notifications",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow PopTree to use your location to add listing addresses."
+        }
+      ],
+      "expo-video",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/poptree-splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "owner": "sudhanshugurjar"
+  }
+}

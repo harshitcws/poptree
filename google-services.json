@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "613810710124",
+    "project_id": "popwood-cws",
+    "storage_bucket": "popwood-cws.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:613810710124:android:cf2c8ce51cb60b592fda49",
+        "android_client_info": {
+          "package_name": "com.cws.popwoodai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCoLCXxNTQfPvpfSO6y5dP2PXSQ9dYfPaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

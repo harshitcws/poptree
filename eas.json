@@ -1,0 +1,56 @@
+{
+  "cli": {
+    "version": ">= 19.1.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_DEMO_MODE": "read-only",
+        "EXPO_PUBLIC_POPWOOD_API_BASE_URL": "https://ridhisidhiwood.com"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_DEMO_MODE": "read-only",
+        "EXPO_PUBLIC_POPWOOD_API_BASE_URL": "https://ridhisidhiwood.com"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle",
+        "credentialsSource": "remote"
+      },
+      "env": {
+        "EXPO_PUBLIC_DEMO_MODE": "disabled",
+        "EXPO_PUBLIC_POPWOOD_API_BASE_URL": "https://ridhisidhiwood.com"
+      }
+    },
+    "internal-apk": {
+      "autoIncrement": true,
+      "distribution": "internal",
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_DEMO_MODE": "disabled",
+        "EXPO_PUBLIC_POPWOOD_API_BASE_URL": "https://ridhisidhiwood.com"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

@@ -1,0 +1,1060 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function currentUser() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function hasRole(role) {
+      return signedIn()
+        && currentUser().profileComplete == true
+        && currentUser().status == "active"
+        && currentUser().selectedRole == role;
+    }
+
+    function hasVerifiedPhone(data) {
+      return signedIn()
+        && request.auth.token.phone_number != null
+        && (
+          request.auth.token.firebase.sign_in_provider == "phone"
+          || (
+            request.auth.token.firebase.sign_in_provider == "custom"
+            && request.auth.token.phone_auth_provider == "msg91"
+          )
+        )
+        && data.phoneNumber == request.auth.token.phone_number
+        && data.phoneNumber.matches('^[+]91[6-9][0-9]{9}$')
+        && data.phoneVerified == true
+        && data.authProvider == "phone";
+    }
+
+    function hasValidOrganization(data) {
+      return data.organizationName is string
+        && data.organizationName.size() <= 120
+        && (
+          data.selectedRole == "Farmer"
+          || data.organizationName.size() >= 2
+        );
+    }
+
+    function hasValidRole(data) {
+      return (
+        data.selectedRole == "Farmer"
+          && data.roleScreen == "FarmerHome"
+      ) || (
+        data.selectedRole == "Aadti"
+          && data.roleScreen == "AadtiProfile"
+      ) || (
+        data.selectedRole == "Contractor"
+          && data.roleScreen == "ContractorHome"
+      ) || (
+        data.selectedRole == "Nursery"
+          && data.roleScreen == "NurseryHome"
+      ) || (
+        data.selectedRole == "Transporter"
+          && data.roleScreen == "TransporterHome"
+      );
+    }
+
+    function hasValidProfile(data, userId) {
+      return data.keys().hasAll([
+          "uid",
+          "phoneNumber",
+          "phoneVerified",
+          "authProvider",
+          "selectedRole",
+          "roleScreen",
+          "displayName",
+          "organizationName",
+          "locality",
+          "district",
+          "profileComplete",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "lastLoginAt"
+        ])
+        && data.keys().hasOnly([
+          "uid",
+          "phoneNumber",
+          "phoneVerified",
+          "authProvider",
+          "selectedRole",
+          "roleScreen",
+          "displayName",
+          "organizationName",
+          "locality",
+          "district",
+          "profileComplete",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "lastLoginAt"
+        ])
+        && data.uid == userId
+        && data.phoneNumber is string
+        && data.displayName is string
+        && data.displayName.size() >= 2
+        && data.displayName.size() <= 100
+        && hasValidOrganization(data)
+        && data.locality is string
+        && data.locality.size() >= 2
+        && data.locality.size() <= 100
+        && data.district is string
+        && data.district.size() >= 2
+        && data.district.size() <= 100
+        && data.profileComplete == true
+        && data.status == "active"
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.lastLoginAt is timestamp
+        && hasVerifiedPhone(data)
+        && hasValidRole(data);
+    }
+
+    function validTreeMeasurements(data) {
+      return
+        (!data.keys().hasAny(["minDiameter"]) || (data.minDiameter is number && data.minDiameter > 0))
+        && (!data.keys().hasAny(["maxDiameter"]) || (data.maxDiameter is number && data.maxDiameter > 0))
+        && (!data.keys().hasAny(["minDiameter", "maxDiameter"])
+          || !data.keys().hasAll(["minDiameter", "maxDiameter"])
+          || data.maxDiameter >= data.minDiameter)
+        && (!data.keys().hasAny(["expectedAmount"]) || (data.expectedAmount is number && data.expectedAmount > 0))
+        && (!data.keys().hasAny(["diameterInches"]) || (data.diameterInches is number && data.diameterInches > 0))
+        && (!data.keys().hasAny(["heightFeet"]) || (data.heightFeet is number && data.heightFeet > 0))
+        && (!data.keys().hasAny(["expectedRate"]) || (data.expectedRate is number && data.expectedRate > 0));
+    }
+
+    function validTreeListing(data) {
+      return data.keys().hasAll([
+          "ownerId",
+          "ownerName",
+          "treeType",
+          "trees",
+          "description",
+          "imageUrl",
+          "imagePath",
+          "location",
+          "latitude",
+          "longitude",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "ownerId",
+          "ownerName",
+          "treeType",
+          "trees",
+          "ageYears",
+          "diameterInches",
+          "heightFeet",
+          "expectedRate",
+          "minDiameter",
+          "maxDiameter",
+          "expectedAmount",
+          "description",
+          "imageUrl",
+          "imagePath",
+          "mediaUrl",
+          "mediaPath",
+          "mediaType",
+          "mediaContentType",
+          "location",
+          "latitude",
+          "longitude",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "bidRevision",
+          "acceptedBidId"
+        ])
+        && data.ownerId is string
+        && data.ownerName is string
+        && data.ownerName.size() >= 2
+        && data.ownerName.size() <= 120
+        && data.treeType is string
+        && data.treeType.size() >= 2
+        && data.treeType.size() <= 100
+        && data.trees is int
+        && data.trees > 0
+        && (!data.keys().hasAny(["ageYears"]) || (data.ageYears is number && data.ageYears > 0))
+        && validTreeMeasurements(data)
+        && data.description is string
+        && data.description.size() <= 700
+        && data.imageUrl is string
+        && data.imagePath is string
+        && data.get("mediaUrl", data.imageUrl) is string
+        && data.get("mediaPath", data.imagePath) is string
+        && data.get("mediaType", "image") in ["image", "video"]
+        && data.get("mediaContentType", "") is string
+        && (
+          (
+            data.get("mediaType", "image") == "image"
+            && data.imageUrl == data.get("mediaUrl", data.imageUrl)
+            && data.imagePath == data.get("mediaPath", data.imagePath)
+          ) || (
+            data.get("mediaType", "image") == "video"
+            && data.imageUrl == ""
+            && data.imagePath == ""
+          )
+        )
+        && data.location is string
+        && data.location.size() <= 180
+        && (
+          data.latitude == null
+          || data.latitude is number
+        )
+        && (
+          data.longitude == null
+          || data.longitude is number
+        )
+        && data.status in ["active", "pending", "sold"]
+        && data.get("bidRevision", 0) is int
+        && data.get("bidRevision", 0) >= 0
+        && data.get("acceptedBidId", "") is string
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validBid(data) {
+      return data.keys().hasAll([
+          "listingId",
+          "listingOwnerId",
+          "contractorId",
+          "contractorName",
+          "listingTitle",
+          "amount",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "listingId",
+          "listingOwnerId",
+          "contractorId",
+          "contractorName",
+          "listingTitle",
+          "amount",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.listingId is string
+        && data.listingOwnerId is string
+        && data.contractorId is string
+        && data.contractorName is string
+        && data.contractorName.size() >= 2
+        && data.contractorName.size() <= 120
+        && data.listingTitle is string
+        && data.listingTitle.size() >= 2
+        && data.listingTitle.size() <= 100
+        && data.amount is number
+        && data.amount > 0
+        && data.status in ["pending", "accepted", "rejected"]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validDeal(data) {
+      return data.keys().hasAll([
+          "bidId",
+          "listingId",
+          "farmerId",
+          "farmerName",
+          "contractorId",
+          "contractorName",
+          "treeType",
+          "trees",
+          "unitPrice",
+          "amount",
+          "description",
+          "location",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "bidId",
+          "listingId",
+          "farmerId",
+          "farmerName",
+          "contractorId",
+          "contractorName",
+          "treeType",
+          "trees",
+          "unitPrice",
+          "amount",
+          "description",
+          "location",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.bidId is string
+        && data.listingId is string
+        && data.farmerId is string
+        && data.farmerName is string
+        && data.farmerName.size() >= 2
+        && data.farmerName.size() <= 120
+        && data.contractorId is string
+        && data.contractorName is string
+        && data.contractorName.size() >= 2
+        && data.contractorName.size() <= 120
+        && data.treeType is string
+        && data.treeType.size() >= 2
+        && data.treeType.size() <= 100
+        && data.trees is int
+        && data.trees > 0
+        && data.unitPrice is number
+        && data.unitPrice > 0
+        && data.amount is number
+        && data.amount > 0
+        && data.description is string
+        && data.description.size() <= 700
+        && data.location is string
+        && data.location.size() >= 2
+        && data.location.size() <= 180
+        && data.status == "won"
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validNurseryListing(data) {
+      return data.keys().hasAll([
+          "ownerId",
+          "nurseryName",
+          "phoneNumber",
+          "plantType",
+          "variety",
+          "age",
+          "quantity",
+          "price",
+          "location",
+          "description",
+          "bookingStartDate",
+          "bookingEndDate",
+          "delivery",
+          "imageUrl",
+          "imagePath",
+          "mediaUrl",
+          "mediaPath",
+          "mediaType",
+          "mediaContentType",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "ownerId",
+          "nurseryName",
+          "phoneNumber",
+          "plantType",
+          "variety",
+          "age",
+          "quantity",
+          "price",
+          "location",
+          "description",
+          "bookingStartDate",
+          "bookingEndDate",
+          "delivery",
+          "imageUrl",
+          "imagePath",
+          "mediaUrl",
+          "mediaPath",
+          "mediaType",
+          "mediaContentType",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.ownerId is string
+        && data.nurseryName is string
+        && data.nurseryName.size() >= 2
+        && data.nurseryName.size() <= 120
+        && data.phoneNumber is string
+        && data.phoneNumber.matches('^[+]91[6-9][0-9]{9}$')
+        && data.plantType is string
+        && data.plantType.size() >= 2
+        && data.plantType.size() <= 100
+        && data.variety is string
+        && data.variety.size() >= 2
+        && data.variety.size() <= 100
+        && data.age is string
+        && data.age.size() <= 60
+        && data.quantity is int
+        && data.quantity > 0
+        && data.price is number
+        && data.price > 0
+        && data.location is string
+        && data.location.size() >= 2
+        && data.location.size() <= 180
+        && data.description is string
+        && data.description.size() <= 700
+        && data.bookingStartDate is string
+        && (data.bookingStartDate.size() == 0 || data.bookingStartDate.size() >= 4)
+        && data.bookingStartDate.size() <= 40
+        && data.bookingEndDate is string
+        && (data.bookingEndDate.size() == 0 || data.bookingEndDate.size() >= 4)
+        && data.bookingEndDate.size() <= 40
+        && data.delivery is bool
+        && data.imageUrl is string
+        && data.imagePath is string
+        && data.mediaUrl is string
+        && data.mediaPath is string
+        && data.mediaType in ["image", "video"]
+        && data.mediaContentType is string
+        && (
+          (
+            data.mediaType == "image"
+            && data.imageUrl == data.mediaUrl
+            && data.imagePath == data.mediaPath
+          ) || (
+            data.mediaType == "video"
+            && data.imageUrl == ""
+            && data.imagePath == ""
+          )
+        )
+        && data.status == "active"
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validNurseryOrder(data) {
+      return data.keys().hasAll([
+          "listingId",
+          "nurseryId",
+          "nurseryName",
+          "buyerId",
+          "buyerName",
+          "buyerRole",
+          "plantType",
+          "variety",
+          "quantity",
+          "unitPrice",
+          "totalAmount",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "listingId",
+          "nurseryId",
+          "nurseryName",
+          "nurseryPhone",
+          "buyerId",
+          "buyerName",
+          "buyerPhone",
+          "buyerRole",
+          "plantType",
+          "variety",
+          "quantity",
+          "unitPrice",
+          "totalAmount",
+          "bookingStartDate",
+          "bookingEndDate",
+          "location",
+          "delivery",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.listingId is string
+        && data.nurseryId is string
+        && data.nurseryName is string
+        && data.buyerId is string
+        && data.buyerName is string
+        && data.buyerRole in ["Farmer", "Contractor"]
+        && data.plantType is string
+        && data.variety is string
+        && data.quantity is int
+        && data.quantity > 0
+        && data.unitPrice is number
+        && data.unitPrice > 0
+        && data.totalAmount == data.quantity * data.unitPrice
+        && (
+          !data.keys().hasAny(["nurseryPhone"])
+          || (
+            data.nurseryPhone is string
+            && data.nurseryPhone.matches('^[+]91[6-9][0-9]{9}$')
+          )
+        )
+        && (
+          !data.keys().hasAny(["buyerPhone"])
+          || (
+            data.buyerPhone is string
+            && data.buyerPhone.matches('^[+]91[6-9][0-9]{9}$')
+          )
+        )
+        && (
+          !data.keys().hasAny(["bookingStartDate"])
+          || (
+            data.bookingStartDate is string
+            && (data.bookingStartDate.size() == 0 || data.bookingStartDate.size() >= 4)
+            && data.bookingStartDate.size() <= 40
+          )
+        )
+        && (
+          !data.keys().hasAny(["bookingEndDate"])
+          || (
+            data.bookingEndDate is string
+            && (data.bookingEndDate.size() == 0 || data.bookingEndDate.size() >= 4)
+            && data.bookingEndDate.size() <= 40
+          )
+        )
+        && (
+          !data.keys().hasAny(["location"])
+          || (
+            data.location is string
+            && data.location.size() >= 2
+            && data.location.size() <= 180
+          )
+        )
+        && (
+          !data.keys().hasAny(["delivery"])
+          || data.delivery is bool
+        )
+        && (
+          !data.keys().hasAny(["description"])
+          || (
+            data.description is string
+            && data.description.size() <= 700
+          )
+        )
+        && data.status in [
+          "pending",
+          "confirmed",
+          "completed",
+          "cancelled"
+        ]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validAadtiBill(data) {
+      return data.keys().hasAll([
+          "aadtiId",
+          "aadtiName",
+          "billNumber",
+          "farmerName",
+          "farmerPhone",
+          "village",
+          "item",
+          "quantity",
+          "rate",
+          "totalAmount",
+          "commission",
+          "gst",
+          "netAmount",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "aadtiId",
+          "aadtiName",
+          "billNumber",
+          "farmerName",
+          "farmerPhone",
+          "village",
+          "item",
+          "quantity",
+          "rate",
+          "totalAmount",
+          "commission",
+          "gst",
+          "netAmount",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.aadtiId is string
+        && data.aadtiName is string
+        && data.billNumber is string
+        && data.farmerName is string
+        && data.farmerName.size() >= 2
+        && data.farmerName.size() <= 100
+        && data.farmerPhone is string
+        && data.farmerPhone.matches('^[+]91[6-9][0-9]{9}$')
+        && data.village is string
+        && data.village.size() >= 2
+        && data.village.size() <= 100
+        && data.item is string
+        && data.item.size() >= 2
+        && data.item.size() <= 100
+        && data.quantity is number
+        && data.quantity > 0
+        && data.rate is number
+        && data.rate > 0
+        && data.totalAmount == data.quantity * data.rate
+        && data.commission is number
+        && data.commission >= 0
+        && data.gst is number
+        && data.gst >= 0
+        && data.netAmount is number
+        && data.netAmount >= 0
+        && data.status in ["pending", "paid"]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validTransporterTrip(data) {
+      return data.keys().hasAll([
+          "transporterId",
+          "transporterName",
+          "fromLocation",
+          "destination",
+          "loadType",
+          "vehicleNumber",
+          "freightAmount",
+          "fuelCost",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.keys().hasOnly([
+          "transporterId",
+          "transporterName",
+          "fromLocation",
+          "destination",
+          "loadType",
+          "vehicleNumber",
+          "freightAmount",
+          "fuelCost",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ])
+        && data.transporterId is string
+        && data.transporterName is string
+        && data.fromLocation is string
+        && data.fromLocation.size() >= 2
+        && data.fromLocation.size() <= 150
+        && data.destination is string
+        && data.destination.size() >= 2
+        && data.destination.size() <= 150
+        && data.loadType is string
+        && data.loadType.size() >= 2
+        && data.loadType.size() <= 100
+        && data.vehicleNumber is string
+        && data.vehicleNumber.size() >= 4
+        && data.vehicleNumber.size() <= 30
+        && data.freightAmount is number
+        && data.freightAmount > 0
+        && data.fuelCost is number
+        && data.fuelCost >= 0
+        && data.status in ["active", "delivered", "cancelled"]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && !exists(/databases/$(database)/documents/accountDeletionRequests/$(userId))
+        && hasValidProfile(request.resource.data, userId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+
+      allow update: if isOwner(userId)
+        && resource.data.status == "active"
+        && resource.data.profileComplete == true
+        && !exists(/databases/$(database)/documents/accountDeletionRequests/$(userId))
+        && hasVerifiedPhone(resource.data)
+        && hasValidRole(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "selectedRole",
+          "roleScreen",
+          "updatedAt",
+          "lastLoginAt"
+        ])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.lastLoginAt == request.time;
+
+      allow delete: if false;
+
+    }
+
+    function treeBefore(listingId) {
+      return get(/databases/$(database)/documents/treeListings/$(listingId)).data;
+    }
+
+    function treeAfter(listingId) {
+      return getAfter(/databases/$(database)/documents/treeListings/$(listingId)).data;
+    }
+
+    // Every sale must commit the same winning bid, listing, and immutable deal.
+    function linkedTreeSale(listingId, bidId) {
+      let listing = treeAfter(listingId);
+      let bid = getAfter(/databases/$(database)/documents/bids/$(bidId)).data;
+      let deal = getAfter(/databases/$(database)/documents/deals/$(bidId)).data;
+      return listing.status == "sold"
+        && listing.acceptedBidId == bidId
+        && bid.status == "accepted"
+        && bid.listingId == listingId
+        && bid.listingOwnerId == listing.ownerId
+        && bid.contractorId != listing.ownerId
+        && deal.bidId == bidId && deal.listingId == listingId
+        && deal.farmerId == listing.ownerId
+        && deal.contractorId == bid.contractorId
+        && deal.contractorName == bid.contractorName
+        && deal.amount == bid.amount && deal.status == "won"
+        && bid.updatedAt == request.time && deal.createdAt == request.time;
+    }
+
+    function registersNewBid(listingId) {
+      let bidId = listingId + "_" + request.auth.uid;
+      let bid = getAfter(/databases/$(database)/documents/bids/$(bidId)).data;
+      return !exists(/databases/$(database)/documents/bids/$(bidId))
+        && bid.listingId == listingId
+        && bid.listingOwnerId == resource.data.ownerId
+        && bid.contractorId == request.auth.uid
+        && bid.status == "pending" && bid.createdAt == request.time;
+    }
+
+    match /treeListings/{listingId} {
+      allow read: if signedIn() && (
+        resource.data.status == "active" || resource.data.ownerId == request.auth.uid
+      );
+      allow create: if hasRole("Farmer")
+        && request.resource.data.ownerId == request.auth.uid
+        && validTreeListing(request.resource.data)
+        && request.resource.data.status == "active"
+        && request.resource.data.get("bidRevision", 0) == 0
+        && request.resource.data.get("acceptedBidId", "") == ""
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if validTreeListing(request.resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.ownerName == resource.data.ownerName
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          (hasRole("Farmer") && resource.data.ownerId == request.auth.uid
+            && resource.data.status == "active"
+            && (
+              (request.resource.data.status == "active"
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  "treeType", "trees", "ageYears", "diameterInches", "heightFeet",
+                  "expectedRate", "description", "imageUrl", "imagePath", "mediaUrl",
+                  "minDiameter", "maxDiameter", "expectedAmount",
+                  "mediaPath", "mediaType", "mediaContentType", "location", "latitude",
+                  "longitude", "updatedAt"
+                ])
+              ) || (
+                request.resource.data.status == "sold"
+                && request.resource.data.get("acceptedBidId", "") != ""
+                && request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(["status", "acceptedBidId", "updatedAt"])
+                && linkedTreeSale(listingId, request.resource.data.acceptedBidId)
+              )
+            )
+          ) || (
+            hasRole("Contractor") && resource.data.ownerId != request.auth.uid
+            && resource.data.status == "active" && request.resource.data.status == "active"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["bidRevision", "updatedAt"])
+            && request.resource.data.bidRevision == resource.data.get("bidRevision", 0) + 1
+            && registersNewBid(listingId)
+          )
+        );
+      allow delete: if hasRole("Farmer") && resource.data.ownerId == request.auth.uid
+        && resource.data.status == "active";
+    }
+
+    match /bids/{bidId} {
+      allow read: if (hasRole("Contractor") && resource.data.contractorId == request.auth.uid)
+        || (hasRole("Farmer") && resource.data.listingOwnerId == request.auth.uid);
+      // A deterministic bid ID is read before its first transactional create.
+      allow get: if hasRole("Contractor")
+        && !exists(/databases/$(database)/documents/bids/$(bidId));
+
+      allow create: if hasRole("Contractor")
+        && request.resource.data.contractorId == request.auth.uid
+        && bidId == request.resource.data.listingId + "_" + request.auth.uid
+        && validBid(request.resource.data)
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.listingOwnerId != request.auth.uid
+        && request.resource.data.listingOwnerId == treeBefore(request.resource.data.listingId).ownerId
+        && request.resource.data.listingTitle == treeBefore(request.resource.data.listingId).treeType
+        && (request.resource.data.contractorName == currentUser().organizationName
+          || request.resource.data.contractorName == currentUser().displayName)
+        && treeBefore(request.resource.data.listingId).status == "active"
+        && treeAfter(request.resource.data.listingId).status == "active"
+        && treeAfter(request.resource.data.listingId).bidRevision
+          == treeBefore(request.resource.data.listingId).get("bidRevision", 0) + 1;
+
+      allow update: if validBid(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && resource.data.status == "pending"
+        && (
+          (hasRole("Contractor") && resource.data.contractorId == request.auth.uid
+            && request.resource.data.status == "pending"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["amount", "updatedAt"])
+            && treeBefore(resource.data.listingId).status == "active"
+            && treeAfter(resource.data.listingId).status == "active"
+          ) || (
+            hasRole("Farmer") && resource.data.listingOwnerId == request.auth.uid
+            && treeBefore(resource.data.listingId).ownerId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "updatedAt"])
+            && (
+              request.resource.data.status == "rejected"
+              || (request.resource.data.status == "accepted"
+                && treeBefore(resource.data.listingId).status == "active"
+                && linkedTreeSale(resource.data.listingId, bidId))
+            )
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /deals/{dealId} {
+      allow read: if signedIn() && (
+        resource.data.farmerId == request.auth.uid || resource.data.contractorId == request.auth.uid
+      );
+      allow create: if hasRole("Farmer")
+        && validDeal(request.resource.data)
+        && request.resource.data.farmerId == request.auth.uid
+        && (request.resource.data.farmerName == currentUser().displayName
+          || request.resource.data.farmerName == currentUser().organizationName)
+        && request.resource.data.bidId == dealId
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && treeBefore(request.resource.data.listingId).ownerId == request.auth.uid
+        && treeBefore(request.resource.data.listingId).status == "active"
+        && get(/databases/$(database)/documents/bids/$(dealId)).data.status == "pending"
+        && linkedTreeSale(request.resource.data.listingId, dealId)
+        && request.resource.data.treeType == treeAfter(request.resource.data.listingId).treeType
+        && request.resource.data.trees == treeAfter(request.resource.data.listingId).trees
+        && request.resource.data.unitPrice == request.resource.data.amount * 1.0 / request.resource.data.trees
+        && request.resource.data.description == treeAfter(request.resource.data.listingId).description
+        && request.resource.data.location == treeAfter(request.resource.data.listingId).location;
+      allow update, delete: if false;
+    }
+
+    match /nurseryListings/{listingId} {
+      allow read: if signedIn()
+        && (
+          resource.data.status == "active"
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      allow create: if hasRole("Nursery")
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.phoneNumber
+          == request.auth.token.phone_number
+        && validNurseryListing(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if hasRole("Nursery")
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.phoneNumber
+          == resource.data.phoneNumber
+        && request.resource.data.createdAt
+          == resource.data.createdAt
+        && validNurseryListing(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if hasRole("Nursery")
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /nurseryOrders/{orderId} {
+      allow read: if signedIn()
+        && (
+          (!exists(/databases/$(database)/documents/nurseryOrders/$(orderId))
+            && orderId.matches('^.+_' + request.auth.uid + '$'))
+          || resource.data.nurseryId == request.auth.uid
+          || resource.data.buyerId == request.auth.uid
+        );
+
+      allow create: if (
+          hasRole("Farmer")
+          || hasRole("Contractor")
+        )
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.buyerRole
+          == currentUser().selectedRole
+        && request.resource.data.buyerId
+          != request.resource.data.nurseryId
+        && orderId == request.resource.data.listingId
+          + "_" + request.auth.uid
+        && validNurseryOrder(request.resource.data)
+        && request.resource.data.keys().hasAll([
+          "nurseryPhone",
+          "buyerPhone",
+          "bookingStartDate",
+          "bookingEndDate",
+          "location",
+          "delivery",
+          "description"
+        ])
+        && request.resource.data.buyerPhone
+          == request.auth.token.phone_number
+        && (
+          request.resource.data.buyerName
+            == currentUser().displayName
+          || request.resource.data.buyerName
+            == currentUser().organizationName
+        )
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.ownerId == request.resource.data.nurseryId
+        && get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.status == "active"
+        && request.resource.data.nurseryName == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.nurseryName
+        && request.resource.data.nurseryPhone == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.phoneNumber
+        && request.resource.data.plantType == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.plantType
+        && request.resource.data.variety == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.variety
+        && request.resource.data.unitPrice == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.price
+        && request.resource.data.bookingStartDate == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.bookingStartDate
+        && request.resource.data.bookingEndDate == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.bookingEndDate
+        && request.resource.data.location == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.location
+        && request.resource.data.delivery == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.delivery
+        && request.resource.data.description == get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.description
+        && request.resource.data.quantity <= get(
+          /databases/$(database)/documents/nurseryListings/$(request.resource.data.listingId)
+        ).data.quantity;
+
+      allow update: if validNurseryOrder(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          (
+            hasRole("Nursery")
+            && resource.data.nurseryId == request.auth.uid
+            && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(["status", "updatedAt"])
+            && (
+              (
+                resource.data.status == "pending"
+                && request.resource.data.status in ["confirmed", "cancelled"]
+              ) || (
+                resource.data.status == "confirmed"
+                && request.resource.data.status in ["completed", "cancelled"]
+              )
+            )
+          ) || (
+            (hasRole("Farmer") || hasRole("Contractor"))
+            && resource.data.buyerId == request.auth.uid
+            && (
+              (
+                resource.data.status == "pending"
+                && request.resource.data.status == "pending"
+                && request.resource.data.diff(resource.data)
+                  .affectedKeys()
+                  .hasOnly(["quantity", "totalAmount", "updatedAt"])
+              ) || (
+                resource.data.status in ["pending", "confirmed"]
+                && request.resource.data.status == "cancelled"
+                && request.resource.data.diff(resource.data)
+                  .affectedKeys()
+                  .hasOnly(["status", "updatedAt"])
+              )
+            )
+          )
+        );
+
+      allow delete: if (hasRole("Farmer") || hasRole("Contractor"))
+        && resource.data.buyerId == request.auth.uid
+        && resource.data.status == "pending";
+    }
+
+    match /aadtiBills/{billId} {
+      allow read: if hasRole("Aadti")
+        && resource.data.aadtiId == request.auth.uid;
+
+      allow create: if hasRole("Aadti")
+        && request.resource.data.aadtiId == request.auth.uid
+        && validAadtiBill(request.resource.data)
+        && request.resource.data.status == "pending"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if hasRole("Aadti")
+        && resource.data.aadtiId == request.auth.uid
+        && validAadtiBill(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["status", "updatedAt"])
+        && resource.data.status == "pending"
+        && request.resource.data.status == "paid";
+
+      allow delete: if false;
+    }
+
+    match /transporterTrips/{tripId} {
+      allow read: if hasRole("Transporter")
+        && resource.data.transporterId == request.auth.uid;
+
+      allow create: if hasRole("Transporter")
+        && request.resource.data.transporterId
+          == request.auth.uid
+        && validTransporterTrip(request.resource.data)
+        && request.resource.data.status == "active"
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if hasRole("Transporter")
+        && resource.data.transporterId == request.auth.uid
+        && validTransporterTrip(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(["status", "updatedAt"])
+        && resource.data.status == "active"
+        && request.resource.data.status in [
+          "delivered",
+          "cancelled"
+        ];
+
+      allow delete: if false;
+    }
+  }
+}
