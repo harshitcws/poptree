@@ -281,8 +281,6 @@ function getScreenTitle(route) {
 
 function StackHeaderLeft({
   navigation,
-  title,
-  routeName,
 }) {
   const handleBackPress = () => {
     if (navigation.canGoBack()) {
@@ -294,33 +292,22 @@ function StackHeaderLeft({
   };
 
   return (
-    <View style={styles.stackHeaderLeft}>
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel="Go back"
-        activeOpacity={0.76}
-        style={styles.stackBackButton}
-        onPress={handleBackPress}
-      >
-        <Ionicons
-          name="chevron-back"
-          size={22}
-          color="#14532d"
-        />
-        <Text style={styles.stackBackText}>
-          Back
-        </Text>
-      </TouchableOpacity>
-
-      <View style={styles.stackHeaderDivider} />
-
-      <Text
-        style={styles.stackHeaderTitle}
-        numberOfLines={1}
-      >
-        {routeName === "Orders" ? <OrdersHeaderTitle fallback={title} /> : title}
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel="Go back"
+      activeOpacity={0.76}
+      style={styles.stackBackButton}
+      onPress={handleBackPress}
+    >
+      <Ionicons
+        name="chevron-back"
+        size={22}
+        color="#14532d"
+      />
+      <Text style={styles.stackBackText}>
+        Back
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -493,7 +480,12 @@ export function NativeApp() {
 
             return {
               headerShown: !ROUTES_WITHOUT_BACK_HEADER.has(route.name),
-              headerTitle: "",
+              headerTitle: () => (
+                <Text style={styles.stackHeaderTitle} numberOfLines={1}>
+                  {route.name === "Orders" ? <OrdersHeaderTitle fallback={title} /> : title}
+                </Text>
+              ),
+              headerTitleAlign: "center",
               headerBackVisible: false,
               headerBackTitle: "",
               headerTintColor: "#14532d",
@@ -504,8 +496,6 @@ export function NativeApp() {
               headerLeft: () => (
                 <StackHeaderLeft
                   navigation={navigation}
-                  title={title}
-                  routeName={route.name}
                 />
               ),
               contentStyle: {
@@ -833,13 +823,6 @@ export default function App() {
 const styles = StyleSheet.create({
 
   
-  stackHeaderLeft: {
-    width: 310,
-    minHeight: 44,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
   stackBackButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -854,18 +837,12 @@ const styles = StyleSheet.create({
     marginLeft: 1,
   },
 
-  stackHeaderDivider: {
-    width: 1,
-    height: 22,
-    backgroundColor: "#d1fae5",
-    marginRight: 12,
-  },
-
   stackHeaderTitle: {
     flexShrink: 1,
     color: "#111827",
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "800",
+    textAlign: "center",
   },
 loadingContainer: {
     flex: 1,

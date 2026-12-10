@@ -44,6 +44,7 @@ The Android Gradle wrapper must be executable (`chmod +x android/gradlew`) befor
 
 - Rebuilt and launched the Android debug app on the Pixel 9 Pro emulator. The active app is the signed-in Farmer account.
 - Rechecked Farmer Home, Market (including the history chart), Bids, Profile, My Booking, Settings, and Add Tree Listing. The market chart loaded after its initial request; the Location field stayed visible when its keyboard opened at 360 dp.
+- Screen titles now use the centered native-stack title slot, with Back remaining on the left. Verified Market, My Bids, Farmer Profile, and Add Tree Listing at the default viewport.
 - Booking IDs now use a single compact line with middle ellipsis to avoid wrapping across the order card. The full text remains selectable.
 - Expo development client shows its floating **Tools** button over the screen; it is a development overlay, not an app control in a release build.
 - Push notification Expo modules are lazy-loaded so importing Firestore/dashboard code in Node does not eagerly load native Expo modules. The app keeps the same notification runtime setup.
