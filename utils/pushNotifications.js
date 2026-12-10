@@ -1,24 +1,31 @@
 import { Platform } from "react-native";
-import Constants from "expo-constants";
-import * as Device from "expo-device";
-import * as Notifications from "expo-notifications";
-import { fetch } from "expo/fetch";
 import { getRealFirebaseModules } from "../firebaseConfig";
 import { POPWOOD_API_BASE_URL } from "./popwoodApi";
 
 const apiBase = POPWOOD_API_BASE_URL.replace(/\/+$/, "");
+let notificationsPromise;
+let notificationHandlerConfigured = false;
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+async function getNotifications() {
+  notificationsPromise ||= import("expo-notifications");
+  const Notifications = await notificationsPromise;
+  if (!notificationHandlerConfigured) {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
+    notificationHandlerConfigured = true;
+  }
+  return Notifications;
+}
 
 async function postPushRequest(user, route, body) {
   const token = await user.getIdToken();
+  const { fetch } = await import("expo/fetch");
   const response = await fetch(`${apiBase}/wp-json/popwood/v1/push/${route}`, {
     method: "POST",
     headers: {
@@ -36,7 +43,13 @@ async function postPushRequest(user, route, body) {
 }
 
 export async function registerPushTokenForUser(user) {
-  if (!user?.uid || !Device.isDevice || Platform.OS === "web") return null;
+  if (!user?.uid || Platform.OS === "web") return null;
+
+  const [constantsModule, Device, Notifications] = await Promise.all([
+    import("expo-constants"), import("expo-device"), getNotifications(),
+  ]);
+  const Constants = constantsModule.default || constantsModule;
+  if (!Device.isDevice) return null;
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {

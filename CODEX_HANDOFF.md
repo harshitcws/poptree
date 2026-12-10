@@ -40,6 +40,16 @@ The Android Gradle wrapper must be executable (`chmod +x android/gradlew`) befor
 - Farmer Market, Profile, My Listings, Edit Profile, and Settings were also inspected. The profile inputs stayed visible with the keyboard open.
 - Farmer Add Tree Listing was inspected at the compact viewport; focusing Location opened the keyboard while keeping the Location input visible above it.
 
+## 10 December emulator follow-up
+
+- Rebuilt and launched the Android debug app on the Pixel 9 Pro emulator. The active app is the signed-in Farmer account.
+- Rechecked Farmer Home, Market (including the history chart), Bids, Profile, My Booking, Settings, and Add Tree Listing. The market chart loaded after its initial request; the Location field stayed visible when its keyboard opened at 360 dp.
+- Booking IDs now use a single compact line with middle ellipsis to avoid wrapping across the order card. The full text remains selectable.
+- Expo development client shows its floating **Tools** button over the screen; it is a development overlay, not an app control in a release build.
+- Push notification Expo modules are lazy-loaded so importing Firestore/dashboard code in Node does not eagerly load native Expo modules. The app keeps the same notification runtime setup.
+- `npm run test:market` passes all 10 tests. `npm run test:dashboard` runs 27 tests: 23 pass and 4 fail on stale screen expectations (the hidden global Farmer Bids tab, and removed Weather text). These failures need test expectation updates if the suite is maintained.
+- Contractor, Nursery, Aadti, and Transporter screens were not visually exercised because the emulator is signed into Farmer and no demo role mode is configured. Do not switch or sign out of this account without authorization; finish those role-specific visual checks with the appropriate accounts.
+
 This is a focused Farmer-role visual pass plus shared source changes; other role screens and all backend workflows still need a visual pass with their respective accounts. Notifications, role-specific flows, additional device sizes, and release builds have not been end-to-end verified. Continue by opening every role's home, primary tabs, forms, and settings on emulator/device, fix remaining design issues, then create a release build only after that review.
 
 ## Build and release notes

@@ -226,7 +226,7 @@ function OrderCard({
 
       <View style={styles.orderIdRow}>
         <Text style={styles.orderIdLabel}>Order / Booking ID</Text>
-        <Text style={styles.orderIdValue} selectable>
+        <Text style={styles.orderIdValue} numberOfLines={1} ellipsizeMode="middle" selectable>
           {order.id}
         </Text>
       </View>
@@ -806,9 +806,10 @@ const styles = StyleSheet.create({
   },
   orderIdValue: {
     color: "#334155",
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 4,
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 5,
+    fontVariant: ["tabular-nums"],
   },
   partySection: {
     marginTop: 14,
