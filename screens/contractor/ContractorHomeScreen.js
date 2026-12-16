@@ -1,3 +1,7 @@
+import dashboardStyles from "../../components/dashboardStyles";
+import { BotanicalCorner } from "../../components/BotanicalDetails";
+import { DashboardActionIcon, DashboardSectionTitle } from "../../components/DashboardDetails";
+import MarketRateBanner from "../../components/MarketRateBanner";
 
 import {
     ScrollView,
@@ -17,7 +21,6 @@ import NurseryListingsSlider from "../../components/NurseryListingsSlider";
 
 import useDashboardData from "../../hooks/useDashboardData";
 import DashboardFeedback from "../../components/DashboardFeedback";
-import { getDisplayPrice } from "../../utils/popwoodApi";
 
 export default function ContractorHomeScreen({
 
@@ -34,6 +37,7 @@ export default function ContractorHomeScreen({
 
             {/* HEADER */}
                 <View style={styles.headerCard}>
+                    <BotanicalCorner />
 
                     <Image
                         source={require("../../assets/images/PopTree_logo.png")}
@@ -61,8 +65,7 @@ export default function ContractorHomeScreen({
 
                     </View>
 
-                    <TouchableOpacity
-                        onPress={() =>
+                    <TouchableOpacity style={styles.headerAction} onPress={() =>
                             navigation.navigate(
                                 "ContractorNotifications"
                             )
@@ -83,7 +86,7 @@ export default function ContractorHomeScreen({
                 style={{ flex: 1 }}
                 showsVerticalScrollIndicator={false}
                 alwaysBounceVertical
-                refreshControl={<RefreshControl refreshing={dashboard.isRefreshing} onRefresh={dashboard.refresh} colors={["#7c2d12"]} tintColor="#7c2d12" />}
+                refreshControl={<RefreshControl refreshing={dashboard.isRefreshing} onRefresh={dashboard.refresh} colors={["#145c32"]} tintColor="#145c32" />}
                 contentContainerStyle={{
                     paddingBottom: 24,
                 }}
@@ -91,33 +94,7 @@ export default function ContractorHomeScreen({
 
 {/* MARKET CARD */}
                 <DashboardFeedback isLoading={dashboard.isLoading} errorMessage={dashboard.errorMessage} />
-                <TouchableOpacity
-                    style={styles.marketCard}
-                    activeOpacity={0.88}
-                    onPress={() => navigation.navigate("Market")}
-                >
-
-                    <View style={{ flex: 1 }}>
-
-                        <Text style={styles.marketTitle}>
-                            Market Insights
-                        </Text>
-
-                        <Text style={styles.marketSub}>
-                            {rate.title}
-                        </Text>
-
-                        <Text style={styles.marketPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
-                            {getDisplayPrice(rate)}
-                        </Text>
-
-
-                    </View>
-
-                    <Text style={styles.woodEmoji}>
-                        🪵
-                    </Text>
-                </TouchableOpacity>
+                <MarketRateBanner rate={rate} onPress={() => navigation.navigate("Market")} />
 
 
                 <NurseryListingsSlider
@@ -128,9 +105,7 @@ export default function ContractorHomeScreen({
                 />
 
                 {/* QUICK ACTIONS */}
-                <Text style={styles.sectionTitle}>
-                    Quick Actions
-                </Text>
+                <DashboardSectionTitle>Quick Actions</DashboardSectionTitle>
 
                 <View style={styles.actionsContainer}>
 
@@ -145,9 +120,7 @@ export default function ContractorHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🔎
-                        </Text>
+                        <DashboardActionIcon name="search-outline" />
 
                         <Text style={styles.actionText}>
                             Browse Listings
@@ -166,9 +139,7 @@ export default function ContractorHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            💰
-                        </Text>
+                        <DashboardActionIcon name="wallet-outline" />
 
                         <Text style={styles.actionText}>
                             My Bids
@@ -185,9 +156,7 @@ export default function ContractorHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🤝
-                        </Text>
+                        <DashboardActionIcon name="handshake-outline" />
 
                         <Text style={styles.actionText}>
                             My Orders
@@ -222,12 +191,12 @@ const styles = StyleSheet.create({
   },
 container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         paddingTop: 60,
     },
 
     headerCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
         marginTop: 18,
@@ -292,7 +261,7 @@ container: {
     },
 
     marketCard: {
-        backgroundColor: "#7c2d12",
+        backgroundColor: "#145c32",
         margin: 20,
         borderRadius: 24,
         padding: 24,
@@ -340,7 +309,7 @@ container: {
 
     actionCard: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 22,
         alignItems: "center",
@@ -361,4 +330,5 @@ container: {
 
 
 
+    ...dashboardStyles,
 });

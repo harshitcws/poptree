@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LineChart } from "react-native-chart-kit";
+import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
 import { MARKET_HISTORY_PERIODS, formatHistoryDate, formatHistoryRate } from "../utils/marketHistory";
 
 export default function MarketHistoryChart({ history, dashboardLoading = false }) {
@@ -9,12 +9,6 @@ export default function MarketHistoryChart({ history, dashboardLoading = false }
   const [selected, setSelected] = useState(null);
   const points = history.data?.points || [];
   useEffect(() => setSelected(null), [history.data, history.period]);
-  const chartData = useMemo(() => {
-    const count = width < 380 ? 3 : 5;
-    const indexes = new Set(Array.from({ length: count }, (_, i) => Math.round(i * (points.length - 1) / (count - 1))));
-    return { labels: points.map((point, index) => indexes.has(index) ? formatHistoryDate(point.time) : ""),
-      datasets: [{ data: points.map((point) => point.price), strokeWidth: 2 }] };
-  }, [history.data, width]);
   const loading = dashboardLoading || history.isLoading;
   const canShowChart = points.length > 0 && width > 0;
   const chosen = selected === null ? null : points[selected];
@@ -100,17 +94,9 @@ export default function MarketHistoryChart({ history, dashboardLoading = false }
                 <Text style={styles.rangeValue}>{periodStats.low.toLocaleString("en-IN")} – {periodStats.high.toLocaleString("en-IN")}</Text>
               </View>
             </View>
-            <LineChart data={chartData} width={width} height={240} bezier withShadow={false}
-              withVerticalLines={false} withOuterLines={false} segments={4}
-              onDataPointClick={({ index }) => setSelected(index)}
-              getDotProps={(_, index) => ({ r: index === selectedIndex ? 5 : 3, strokeWidth: index === selectedIndex ? 2 : 0, stroke: "#14532d", fill: index === selectedIndex ? "#fff" : "#166534" })}
-              formatYLabel={(value) => Number(value).toLocaleString("en-IN", Number(value) < 100000
-                ? { maximumFractionDigits: 4 } : { notation: "compact", maximumFractionDigits: 2 })}
-              chartConfig={{ backgroundGradientFrom: "#fff", backgroundGradientTo: "#fff", decimalPlaces: 4,
-                color: () => "#166534", labelColor: () => "#6b7280", propsForLabels: { fontSize: 9 }, propsForVerticalLabels: { textAnchor: "end" },
-                propsForBackgroundLines: { stroke: "#e5e7eb", strokeDasharray: "4 4" }, propsForDots: { r: "3" } }}
-              style={styles.chart} />
-            <Text style={styles.xAxisTitle}>Date (UTC)</Text>
+            <ReadableRatePlot points={points} width={Math.max(180, width - 24)}
+              selectedIndex={selectedIndex} onSelect={setSelected} />
+            <Text style={styles.chartHint}>Tap the graph or use the arrows to inspect a rate.</Text>
             <View style={styles.footer}>
               <Text style={styles.meta}>{history.data?.contains_simulated ? "Demo history | " : ""}{resolution}</Text>
               <Text style={styles.meta}>{points.length} {points.length === 1 ? "observation" : "observations"}</Text>
@@ -118,6 +104,67 @@ export default function MarketHistoryChart({ history, dashboardLoading = false }
           </>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+function ReadableRatePlot({ points, width, selectedIndex, onSelect }) {
+  const height = 218;
+  const left = 58, right = width - 14, top = 14, bottom = 174;
+  const prices = points.map((point) => point.price);
+  const low = Math.min(...prices), high = Math.max(...prices);
+  const span = high === low ? Math.max(4, high * 0.04) : high - low;
+  const rawStep = span / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+  const steps = [1, 2, 2.5, 5, 10].map((value) => value * magnitude);
+  let step = steps.find((value) => value >= rawStep) || magnitude * 10;
+  let min = Math.max(0, Math.floor((high === low ? low - span / 2 : low) / step) * step);
+  while (high > min + step * 4) {
+    step = steps.find((value) => value > step) || step * 2;
+    min = Math.max(0, Math.floor(low / step) * step);
+  }
+  const max = min + step * 4;
+  const firstTime = points[0].time, lastTime = points[points.length - 1].time;
+  const x = (point) => lastTime === firstTime ? (left + right) / 2 : left + (point.time - firstTime) / (lastTime - firstTime) * (right - left);
+  const y = (price) => bottom - (price - min) / (max - min) * (bottom - top);
+  const selected = points[selectedIndex] || points[points.length - 1];
+  const line = points.map((point, index) => `${index ? "L" : "M"}${x(point)},${y(point.price)}`).join(" ");
+  const labelIndexes = [...new Set([0, Math.round((points.length - 1) / 2), points.length - 1])];
+  const shortDate = (time) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(time));
+  const selectNearest = (event) => {
+    const tapX = event.nativeEvent.locationX;
+    let nearest = 0;
+    points.forEach((point, index) => {
+      if (Math.abs(x(point) - tapX) < Math.abs(x(points[nearest]) - tapX)) nearest = index;
+    });
+    onSelect(nearest);
+  };
+  return (
+    <View style={styles.plot} onTouchEnd={selectNearest}>
+      <Svg width={width} height={height} pointerEvents="none">
+        {Array.from({ length: 5 }, (_, index) => {
+          const price = min + (max - min) * index / 4;
+          const lineY = y(price);
+          return <React.Fragment key={index}>
+            <Line x1={left} x2={right} y1={lineY} y2={lineY} stroke="#e0e9e1" strokeDasharray="4 4" />
+            <SvgText x={left - 7} y={lineY + 4} fontSize={10} fill="#526477" textAnchor="end">
+              {price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+            </SvgText>
+          </React.Fragment>;
+        })}
+        <Path d={line} stroke="#168044" strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+        <Line x1={x(selected)} x2={x(selected)} y1={top} y2={bottom} stroke="#86b99a" strokeDasharray="3 3" />
+        {points.length <= 35 && points.map((point, index) => (
+          <Circle key={point.id || index} cx={x(point)} cy={y(point.price)} r={2.5} fill="#168044" />
+        ))}
+        <Circle cx={x(selected)} cy={y(selected.price)} r={5} fill="#fff" stroke="#14532d" strokeWidth={2.5} />
+        {labelIndexes.map((index, position) => (
+          <SvgText key={index} x={x(points[index])} y={196} fontSize={11} fill="#526477"
+            textAnchor={labelIndexes.length === 1 ? "middle" : position === 0 ? "start" : position === labelIndexes.length - 1 ? "end" : "middle"}>
+            {shortDate(points[index].time)}
+          </SvgText>
+        ))}
+      </Svg>
     </View>
   );
 }
@@ -132,7 +179,8 @@ const styles = StyleSheet.create({
   periodText: { fontSize: 12, fontWeight: "600", color: "#4b5563", textAlign: "center" },
   periodTextSelected: { color: "#fff" },
   chartFrame: { backgroundColor: "#fff", borderRadius: 18, overflow: "hidden", minHeight: 260, borderWidth: 1, borderColor: "#e5e7eb" },
-  chart: { paddingRight: 54, paddingTop: 4 },
+  plot: { marginHorizontal: 12, height: 218 },
+  chartHint: { color: "#526477", fontSize: 12, textAlign: "center", marginHorizontal: 14, marginBottom: 14 },
   axisTitle: { fontSize: 12, fontWeight: "600", color: "#4b5563", marginHorizontal: 14, marginTop: 14, marginBottom: 6 },
   xAxisTitle: { fontSize: 11, color: "#6b7280", textAlign: "center", marginTop: -10, marginBottom: 12 },
   state: { minHeight: 220, padding: 24, gap: 12, justifyContent: "center", alignItems: "center" },
@@ -147,7 +195,7 @@ const styles = StyleSheet.create({
   summaryRow: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginBottom: 12, borderRadius: 12, padding: 12, backgroundColor: "#f0fdf4" },
   summaryCell: { flex: 1, minWidth: 0 },
   summaryDivider: { width: 1, height: 34, marginHorizontal: 12, backgroundColor: "#bbf7d0" },
-  summaryLabel: { fontSize: 10, color: "#64748b", fontWeight: "600", marginBottom: 4 },
+  summaryLabel: { fontSize: 12, color: "#64748b", fontWeight: "600", marginBottom: 4 },
   changeRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   changeValue: { color: "#15803d", fontSize: 14, fontWeight: "700" },
   changeDown: { color: "#b91c1c" },

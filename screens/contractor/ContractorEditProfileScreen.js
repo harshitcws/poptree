@@ -8,7 +8,7 @@ export default function ContractorEditProfileScreen({
     return (
         <EditFirestoreProfileForm
             navigation={navigation}
-            accentColor="#7c2d12"
+            accentColor="#145c32"
             role="Contractor"
             organizationLabel="Business Name"
         />

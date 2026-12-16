@@ -1,3 +1,4 @@
+import { BotanicalArtwork } from "./BotanicalSurface";
 import React, {
   useEffect,
   useState,
@@ -9,6 +10,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
 
@@ -49,9 +51,18 @@ function DetailRow({
 
 function NurseryCard({
   nursery,
+  onPress,
+  width,
 }) {
+  const bookingWindow = [nursery.bookingStartDate, nursery.bookingEndDate].filter(Boolean).join(" – ");
   return (
-    <View style={styles.nurseryCard}>
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${nursery.nurseryName || "nursery"} listing`}
+      activeOpacity={0.82}
+      onPress={onPress}
+      style={[styles.nurseryCard, { width }]}
+    >
       <View style={styles.cardTopRow}>
         <View style={styles.iconCircle}>
           <Ionicons
@@ -84,11 +95,7 @@ function NurseryCard({
 
       <DetailRow
         icon="calendar-outline"
-        text={
-          nursery.bookingStartDate +
-          " - " +
-          nursery.bookingEndDate
-        }
+        text={bookingWindow || "Booking dates not set"}
       />
       <DetailRow
         icon="location-outline"
@@ -104,7 +111,7 @@ function NurseryCard({
           " plants"
         }
       />
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -114,6 +121,8 @@ export default function NurseryListingsSlider({
   isLoading = false,
   errorMessage = "",
 }) {
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.min(310, Math.max(218, width * 0.73));
   const [localNurseries, setNurseries] = useState([]);
   const nurseries = data || localNurseries;
 
@@ -131,9 +140,10 @@ export default function NurseryListingsSlider({
     <View style={styles.containerCard}>
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.kicker}>
-            Nursery Network
-          </Text>
+          <View style={styles.kickerRow}>
+            <View style={styles.kickerMark} />
+            <Text style={styles.kicker}>Nursery Network</Text>
+          </View>
           <Text style={styles.title}>
             Available Plants
           </Text>
@@ -163,16 +173,19 @@ export default function NurseryListingsSlider({
           <NurseryCard
             key={nursery.id}
             nursery={nursery}
+            width={cardWidth}
+            onPress={() => navigation.push("NurseryDirectory", { nurseryId: nursery.id })}
           />
         ))}
 
         <TouchableOpacity
-          style={styles.seeAllCard}
+          style={[styles.seeAllCard, { overflow: "hidden" }]}
           activeOpacity={0.84}
           onPress={() =>
-            navigation.navigate("NurseryDirectory")
+            navigation.push("NurseryDirectory")
           }
         >
+          <BotanicalArtwork />
           <View style={styles.seeAllIcon}>
             <Ionicons
               name="arrow-forward"
@@ -194,13 +207,13 @@ export default function NurseryListingsSlider({
 
 const styles = StyleSheet.create({
   containerCard: {
-    backgroundColor: "#fff",
-    marginHorizontal: 20,
+    backgroundColor: "#fcfffb",
+    marginHorizontal: 18,
     marginBottom: 12,
     borderRadius: 20,
     paddingVertical: 16,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
+    borderColor: "#dceadc",
   },
   headerRow: {
     flexDirection: "row",
@@ -215,6 +228,8 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     textTransform: "uppercase",
   },
+  kickerRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  kickerMark: { width: 4, height: 17, borderRadius: 2, backgroundColor: "#168443" },
   title: {
     color: "#111827",
     fontSize: 19,
@@ -239,14 +254,17 @@ const styles = StyleSheet.create({
     paddingRight: 18,
   },
   nurseryCard: {
-    width: 230,
-    minHeight: 190,
-    backgroundColor: "#f8fafc",
-    borderRadius: 16,
-    padding: 14,
-    marginRight: 13,
+    backgroundColor: "#ffffff",
+    borderRadius: 20,
+    padding: 16,
+    marginRight: 12,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: "#d8e8d9",
+    elevation: 2,
+    shadowColor: "#183c25",
+    shadowOpacity: 0.09,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
   },
   cardTopRow: {
     flexDirection: "row",
@@ -263,19 +281,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   statusPill: {
-    backgroundColor: "#fff7ed",
+    backgroundColor: "#e4f7e8",
     borderRadius: 999,
     paddingVertical: 5,
     paddingHorizontal: 9,
   },
   statusText: {
-    color: "#9a3412",
+    color: "#166534",
     fontSize: 11,
     fontWeight: "800",
   },
   nurseryName: {
     color: "#111827",
-    fontSize: 17,
+    fontSize: 19,
     fontWeight: "800",
   },
   variety: {
@@ -286,15 +304,16 @@ const styles = StyleSheet.create({
   },
   rate: {
     color: "#14532d",
-    fontSize: 19,
-    fontWeight: "900",
-    marginTop: 8,
+    fontSize: 21,
+    fontWeight: "800",
+    marginTop: 10,
     marginBottom: 8,
   },
   detailRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
+    marginTop: 6,
+    gap: 2,
   },
   detailText: {
     color: "#475569",

@@ -65,7 +65,7 @@ export default function ProfileSetupScreen({
       if (!user) {
         navigation.reset({
           index: 0,
-          routes: [{ name: "RoleSelection" }],
+          routes: [{ name: "Login" }],
         });
         return;
       }
@@ -111,7 +111,7 @@ export default function ProfileSetupScreen({
       );
       navigation.reset({
         index: 0,
-        routes: [{ name: "RoleSelection" }],
+        routes: [{ name: "Login" }],
       });
       return;
     }
@@ -277,13 +277,13 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
     alignItems: "center",
     justifyContent: "center",
   },
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   content: {
     padding: 20,
@@ -317,9 +317,9 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 54,
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: "#d7e6d6",
     borderRadius: 8,
     color: "#111827",
     fontSize: 16,
@@ -330,9 +330,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#f9fafb",
+    backgroundColor: "#f4f8f2",
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: "#d7e6d6",
     borderRadius: 8,
     paddingHorizontal: 15,
   },

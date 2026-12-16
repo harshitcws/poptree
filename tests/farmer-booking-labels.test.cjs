@@ -12,6 +12,8 @@ function fixture(role = "Farmer") {
   const f = { role, navigations: [], alerts: [], bookings: [] };
   const nursery = { id: "test-nursery", nurseryName: "Test Nursery", variety: "109", quantity: 50, price: 20 };
   const native = Object.fromEntries(["View", "Text", "ScrollView", "TouchableOpacity", "ActivityIndicator", "TextInput", "Modal"].map((key) => [key, key]));
+  native.Platform = { OS: "android", select: (options) => options.android ?? options.default };
+  native.KeyboardAvoidingView = "KeyboardAvoidingView";
   native.StyleSheet = { create: (styles) => styles };
   native.Alert = { alert: (...args) => f.alerts.push(args) };
   const mocks = {
@@ -22,6 +24,10 @@ function fixture(role = "Farmer") {
     useRoleProfileStats: { __esModule: true, default: () => ({ rows: [], isLoading: false }) },
     FirebaseProfileSections: { ProfileDataState: () => null, ProfileIdentityCard: () => null, ProfileOverviewRows: () => null },
     ListingMedia: { __esModule: true, default: () => null },
+    LocationWithMap: { __esModule: true, default: () => null },
+    HelpAboutCard: { __esModule: true, default: () => null },
+    ProfileMenuItem: { __esModule: true, default: ({ label, onPress }) =>
+      React.createElement("TouchableOpacity", { onPress }, React.createElement("Text", null, label)) },
     userRoleSession: { logoutAndRedirectToRoleSelection() {} },
     firebaseAuth: { getFirebaseErrorMessage: (error) => error.message },
     firestoreData: {
@@ -39,7 +45,7 @@ function fixture(role = "Farmer") {
     return mod.exports.default;
   };
   f.navigation = { navigate: (...args) => f.navigations.push(args) };
-  f.mount = async (file) => act(async () => { f.renderer = create(React.createElement(f.load(file), { navigation: f.navigation })); });
+  f.mount = async (file) => act(async () => { f.renderer = create(React.createElement(f.load(file), { navigation: f.navigation, route: { params: { nurseryId: "test-nursery" } } })); });
   f.button = (label) => f.renderer.root.findAllByType("TouchableOpacity").find((item) =>
     item.findAllByType("Text").some((node) => node.children.join("") === label));
   f.close = async () => act(async () => f.renderer.unmount());

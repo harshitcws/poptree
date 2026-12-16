@@ -82,14 +82,14 @@ export default function TransporterFuelReportsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
         paddingBottom: 50,
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 20,
         borderRadius: 15,
         marginBottom: 15,

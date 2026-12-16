@@ -1,3 +1,4 @@
+import BotanicalSurface from "../components/BotanicalSurface";
 import {
   useMemo,
   useState,
@@ -94,7 +95,7 @@ function DetailRow({ icon, label, value, mapLocation, latitude, longitude }) {
   }
 
   return (
-    <View style={styles.detailRow}>
+    <View style={[styles.detailRow, mapLocation && styles.fullDetail]}>
       <Ionicons
         name={icon}
         size={17}
@@ -519,7 +520,7 @@ export default function OrdersScreen() {
         ]}
         ListHeaderComponent={
           <>
-            <View style={styles.summaryCard}>
+            <BotanicalSurface style={styles.summaryCard}>
               <View style={styles.summaryMetric}>
                 <Text style={styles.summaryNumber}>{orders.length}</Text>
                 <Text style={styles.summaryLabel}>All orders</Text>
@@ -534,7 +535,7 @@ export default function OrdersScreen() {
                 <Text style={styles.summaryNumber}>{confirmedCount}</Text>
                 <Text style={styles.summaryLabel}>Confirmed</Text>
               </View>
-            </View>
+            </BotanicalSurface>
 
             <View style={styles.filters}>
               {FILTERS.map((filter) => (
@@ -657,16 +658,16 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   content: {
     paddingHorizontal: 20,
     paddingTop: 18,
   },
   summaryCard: {
-    minHeight: 112,
-    backgroundColor: "#14532d",
-    borderRadius: 18,
+    minHeight: 96,
+    backgroundColor: "#164c36",
+    borderRadius: 22,
     paddingHorizontal: 12,
     flexDirection: "row",
     alignItems: "center",
@@ -695,20 +696,20 @@ const styles = StyleSheet.create({
   },
   filters: {
     flexDirection: "row",
-    backgroundColor: "#e5e7eb",
-    borderRadius: 10,
+    backgroundColor: "#dfe8dc",
+    borderRadius: 16,
     padding: 4,
     marginBottom: 14,
   },
   filterButton: {
     flex: 1,
     minHeight: 40,
-    borderRadius: 8,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
   activeFilterButton: {
-    backgroundColor: "#fff",
+    backgroundColor: "#ffffff",
   },
   filterText: {
     color: "#64748b",
@@ -749,11 +750,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   orderCard: {
-    backgroundColor: "#fff",
-    borderColor: "#e5e7eb",
+    backgroundColor: "#ffffff",
+    borderColor: "#d7e6d6",
     borderWidth: 1,
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: 22,
+    padding: 16,
     marginBottom: 14,
   },
   orderHeader: {
@@ -838,16 +839,21 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   detailsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     borderTopColor: "#f1f5f9",
     borderTopWidth: 1,
     marginTop: 8,
     paddingTop: 8,
   },
   detailRow: {
+    width: "50%",
     flexDirection: "row",
     alignItems: "flex-start",
-    paddingVertical: 7,
+    paddingVertical: 9,
+    paddingRight: 6,
   },
+  fullDetail: { width: "100%", paddingRight: 0, alignItems: "center" },
   detailTextWrap: {
     flex: 1,
     marginLeft: 9,
@@ -859,9 +865,9 @@ const styles = StyleSheet.create({
   },
   detailValue: {
     color: "#334155",
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
-    lineHeight: 18,
+    lineHeight: 20,
     marginTop: 2,
   },
   mapButton: { width: 36, height: 36, borderRadius: 11 },
@@ -921,7 +927,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(15, 23, 42, 0.55)",
   },
   editorCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderRadius: 20,
     padding: 22,
   },
@@ -998,8 +1004,8 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     alignItems: "center",
-    backgroundColor: "#fff",
-    borderColor: "#e5e7eb",
+    backgroundColor: "#fcfffb",
+    borderColor: "#d7e6d6",
     borderWidth: 1,
     borderRadius: 16,
     padding: 28,

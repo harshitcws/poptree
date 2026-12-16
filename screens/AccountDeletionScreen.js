@@ -96,7 +96,7 @@ export default function AccountDeletionScreen({ navigation }) {
       <Text selectable style={styles.body}>Reference: {receipt.requestId}</Text>
       <Text style={styles.body}>Status: {receipt.status}. {receipt.status !== "complete" ? "This is a request confirmation, not a claim that all data has already been deleted." : "Your sign-in account and applicable personal data have been removed. The retention policy above still applies."}</Text>
       {button("Check request status", status)}
-      {navigation ? <Text style={styles.home} onPress={() => navigation.reset({ index: 0, routes: [{ name: "RoleSelection" }] })}>Return to role selection</Text> : null}
+      {navigation ? <Text style={styles.home} onPress={() => navigation.reset({ index: 0, routes: [{ name: "Login" }] })}>Return to role selection</Text> : null}
     </View> : policy ? <View style={styles.form}>
       <Text style={styles.section}>Verify account ownership</Text>
       <Text style={styles.body}>Use the mobile number registered to your PopTree account. Demo credentials cannot be used here.</Text>
@@ -121,7 +121,7 @@ export default function AccountDeletionScreen({ navigation }) {
   </ScrollView></KeyboardAvoidingView>;
 }
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#f5f5f5" },
+  page: { flex: 1, backgroundColor: "transparent" },
   content: { width: "100%", maxWidth: 800, alignSelf: "center", padding: 24, paddingBottom: 60 },
   brand: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 28 },
   logo: { width: 66, height: 62 }, brandName: { fontSize: 24, fontWeight: "800", color: "#14532d", flex: 1 },
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   link: { color: "#14532d", textDecorationLine: "underline" }, home: { color: "#14532d", fontWeight: "700", paddingVertical: 14 },
   form: { borderTopWidth: 1, borderTopColor: "#d1d5db", marginTop: 16, paddingTop: 12 },
   label: { color: "#111827", fontWeight: "700", marginBottom: 8 },
-  input: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#9ca3af", borderRadius: 8, minHeight: 52, padding: 14, marginBottom: 16, fontSize: 17, color: "#111827" },
+  input: { backgroundColor: "#fcfffb", borderWidth: 1, borderColor: "#9ca3af", borderRadius: 8, minHeight: 52, padding: 14, marginBottom: 16, fontSize: 17, color: "#111827" },
   button: { borderRadius: 8, backgroundColor: "#14532d", minHeight: 52, alignItems: "center", justifyContent: "center", padding: 14, marginTop: 12 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "700", textAlign: "center" },
   danger: { backgroundColor: "#b91c1c" }, disabled: { opacity: 0.55 },

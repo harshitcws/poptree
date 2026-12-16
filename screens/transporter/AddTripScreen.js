@@ -153,7 +153,7 @@ export default function AddTripScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -166,11 +166,11 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 15,
         borderRadius: 15,
         borderWidth: 1,
-        borderColor: "#e5e7eb",
+        borderColor: "#d7e6d6",
     },
     button: {
         minHeight: 56,

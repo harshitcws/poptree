@@ -1,3 +1,4 @@
+import BotanicalSurface from "../../components/BotanicalSurface";
 import React, {
     useEffect,
     useState,
@@ -49,14 +50,14 @@ export default function NurseryEarningsScreen() {
             style={styles.container}
             contentContainerStyle={styles.content}
         >
-            <View style={styles.totalCard}>
+            <BotanicalSurface style={styles.totalCard}>
                 <Text style={styles.totalLabel}>
                     Total Earnings
                 </Text>
                 <Text style={styles.totalAmount}>
                     {money(earnings)}
                 </Text>
-            </View>
+            </BotanicalSurface>
 
             <View style={styles.card}>
                 <Text style={styles.label}>
@@ -101,7 +102,7 @@ export default function NurseryEarningsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
         marginTop: 10,
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 15,
         padding: 18,
         marginBottom: 15,
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
         marginBottom: 15,
     },
     paymentCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 15,
         padding: 18,
         marginBottom: 12,

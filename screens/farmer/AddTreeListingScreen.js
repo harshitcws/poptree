@@ -496,7 +496,7 @@ export default function AddTreeListingScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
     },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 16,
         borderRadius: 16,
         marginBottom: 20,
@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
         minWidth: 0,
     },
     descriptionInput: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 16,
         borderRadius: 16,
         marginBottom: 20,
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
         textAlignVertical: "top",
     },
     secondaryButton: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 17,
         borderRadius: 16,
         alignItems: "center",

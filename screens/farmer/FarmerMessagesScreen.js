@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         paddingTop: 60,
     },
 
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     chatCard: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         marginHorizontal: 15,
         marginBottom: 12,
         borderRadius: 16,

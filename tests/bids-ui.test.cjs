@@ -39,7 +39,9 @@ function fixture(screen) {
       plugins: ["@babel/plugin-transform-modules-commonjs", ["@babel/plugin-transform-react-jsx", { runtime: "automatic" }]],
     }).code;
     const localRequire = (name) => {
+      if (name.endsWith("BotanicalSurface")) return { __esModule: true, default: ({ children }) => React.createElement("View", null, children) };
       if (name === "react-native") return native;
+      if (name === "@expo/vector-icons") return { Ionicons: "Ionicons" };
       if (name === "@react-navigation/native") return { useFocusEffect: (callback) => React.useEffect(callback, [callback]) };
       if (name.endsWith("firestoreData")) return api;
       if (name.endsWith("firebaseAuth")) return { getFirebaseErrorMessage: (error) => error.message };

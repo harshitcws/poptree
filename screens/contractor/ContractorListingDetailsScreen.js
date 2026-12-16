@@ -108,7 +108,7 @@ export default function ContractorListingDetailsScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     card: {
         padding: 20,
         borderRadius: 16,
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
     },
     detail: {
         fontSize: 16,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     rate: {
         fontSize: 21,
         fontWeight: "bold",
-        color: "#7c2d12",
+        color: "#145c32",
         marginTop: 4,
     },
     description: {
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
         marginTop: 16,
     },
     bidButton: {
-        backgroundColor: "#7c2d12",
+        backgroundColor: "#145c32",
         padding: 18,
         borderRadius: 15,
         alignItems: "center",
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         padding: 24,
     },
     emptyText: {

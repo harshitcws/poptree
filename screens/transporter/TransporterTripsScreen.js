@@ -129,7 +129,7 @@ export default function TransporterTripsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -139,10 +139,10 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 20,
         borderRadius: 15,
         marginBottom: 15,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     emptyCard: {
         padding: 22,
         borderRadius: 15,
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
     },
     emptyTitle: {
         color: "#0f766e",

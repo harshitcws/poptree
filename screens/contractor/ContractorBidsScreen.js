@@ -12,7 +12,7 @@ export default function ContractorBidsScreen() {
             <View style={styles.centerState}>
                 <ActivityIndicator
                     size="large"
-                    color="#7c2d12"
+                    color="#145c32"
                 />
             </View>
         );
@@ -22,7 +22,7 @@ export default function ContractorBidsScreen() {
         <ScrollView
             style={styles.container}
             contentContainerStyle={styles.content}
-            refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refresh} colors={["#7c2d12"]} />}
+            refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refresh} colors={["#145c32"]} />}
         >
             {errorMessage ? (
                 <View style={styles.emptyCard}>
@@ -72,7 +72,7 @@ export default function ContractorBidsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -82,10 +82,10 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 20,
         marginBottom: 15,
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     amount: {
         marginTop: 10,
         fontSize: 24,
-        color: "#7c2d12",
+        color: "#145c32",
         fontWeight: "bold",
     },
     status: {
@@ -115,10 +115,10 @@ const styles = StyleSheet.create({
     emptyCard: {
         padding: 22,
         borderRadius: 16,
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
     },
     emptyTitle: {
-        color: "#7c2d12",
+        color: "#145c32",
         fontWeight: "bold",
         fontSize: 18,
     },

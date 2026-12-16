@@ -52,6 +52,7 @@ export default function OtpScreen({
   const active = useRef(true);
   const completed = useRef(false);
   const autoAttempted = useRef(null);
+  const otpInputRef = useRef(null);
   const phoneNumber = route?.params?.phoneNumber;
   const selectedRole = route?.params?.selectedRole;
   const isDemo = route?.params?.demo === true && isDemoPhone(phoneNumber) && isDemoEnabled();
@@ -66,7 +67,7 @@ export default function OtpScreen({
     if (!phoneNumber || !selectedRole) {
       navigation.reset({
         index: 0,
-        routes: [{ name: "RoleSelection" }],
+        routes: [{ name: "Login" }],
       });
     }
   }, [navigation, phoneNumber, selectedRole]);
@@ -99,6 +100,12 @@ export default function OtpScreen({
     if (isDemo || !session.sent || verifiedUser) return undefined;
     return subscribeToSmsOtp(setCode, otpLength);
   }, [isDemo, session.sent, verifiedUser, otpLength]);
+
+  useEffect(() => {
+    if ((!isDemo && !session.sent) || verifiedUser || isBusy) return undefined;
+    const timer = setTimeout(() => otpInputRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [isDemo, session.sent, verifiedUser, isBusy]);
 
   const finishAuthentication = useCallback(async (user) => {
     if (isFinishingRef.current || !active.current || user.phoneNumber !== phoneNumber) {
@@ -240,8 +247,8 @@ export default function OtpScreen({
     : "";
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#f5f5f5" }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-    <ScrollView style={{ flex: 1, backgroundColor: "#f5f5f5" }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "transparent" }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <ScrollView style={{ flex: 1, backgroundColor: "transparent" }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.iconCircle}>
         <Text style={styles.iconText}>
           OTP
@@ -259,16 +266,15 @@ export default function OtpScreen({
       </Text>
 
       <TextInput
+        ref={otpInputRef}
         accessibilityLabel="One-time password"
-        style={styles.otpInput}
+        style={[styles.otpInput, code.length > 0 && styles.otpInputWithCode]}
         value={code}
         onChangeText={handleCodeChange}
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="sms-otp"
-        autoFocus={Boolean(session.sent && !verifiedUser)}
         maxLength={otpLength}
-        placeholder={"0".repeat(otpLength)}
         editable={!isBusy && !verifiedUser}
         returnKeyType="done"
         onSubmitEditing={verifyOtp}
@@ -341,7 +347,7 @@ export default function OtpScreen({
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
     paddingHorizontal: 24,
     paddingTop: 70,
     paddingBottom: 32,
@@ -377,16 +383,18 @@ const styles = StyleSheet.create({
   otpInput: {
     width: "100%",
     minHeight: 62,
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: "#d7e6d6",
     borderRadius: 8,
     color: "#111827",
     fontSize: 24,
     fontWeight: "800",
-    letterSpacing: 8,
     textAlign: "center",
     paddingHorizontal: 16,
+  },
+  otpInputWithCode: {
+    letterSpacing: 8,
   },
   sessionMessage: {
     alignSelf: "stretch",

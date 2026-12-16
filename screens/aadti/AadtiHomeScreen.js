@@ -1,3 +1,7 @@
+import BotanicalSurface from "../../components/BotanicalSurface";
+import dashboardStyles from "../../components/dashboardStyles";
+import { BotanicalCorner } from "../../components/BotanicalDetails";
+import { DashboardActionIcon, DashboardSectionTitle } from "../../components/DashboardDetails";
 
 import {
     Dimensions,
@@ -69,6 +73,7 @@ export default function AadtiHomeScreen({
             {/* HEADER */}
 
                 <View style={styles.headerCard}>
+                    <BotanicalCorner />
 
                     <Image
                         source={require("../../assets/images/PopTree_logo.png")}
@@ -96,8 +101,7 @@ export default function AadtiHomeScreen({
 
                     </View>
 
-                    <TouchableOpacity
-                        onPress={() =>
+                    <TouchableOpacity style={styles.headerAction} onPress={() =>
                             logoutAndRedirectToRoleSelection(
                                 navigation
                             )
@@ -127,7 +131,7 @@ export default function AadtiHomeScreen({
 {/* BALANCE CARD */}
                 <DashboardFeedback isLoading={dashboard.isLoading} errorMessage={dashboard.errorMessage} />
 
-                <View style={styles.balanceCard}>
+                <BotanicalSurface style={styles.balanceCard}>
 
                     <View>
 
@@ -164,7 +168,7 @@ export default function AadtiHomeScreen({
 
                     </View>
 
-                </View>
+                </BotanicalSurface>
 
                 {/* STATS */}
 
@@ -270,9 +274,7 @@ export default function AadtiHomeScreen({
 
                 {/* QUICK ACTIONS */}
 
-                <Text style={styles.sectionTitle}>
-                    Quick Actions
-                </Text>
+                <DashboardSectionTitle>Quick Actions</DashboardSectionTitle>
 
                 <View style={styles.actionsContainer}>
 
@@ -285,9 +287,7 @@ export default function AadtiHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🧾
-                        </Text>
+                        <DashboardActionIcon name="receipt-outline" />
 
                         <Text style={styles.actionText}>
                             Create Bill
@@ -304,9 +304,7 @@ export default function AadtiHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            📋
-                        </Text>
+                        <DashboardActionIcon name="clipboard-outline" />
 
                         <Text style={styles.actionText}>
                             Bills
@@ -323,9 +321,7 @@ export default function AadtiHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            👨‍🌾
-                        </Text>
+                        <DashboardActionIcon name="people-outline" />
 
                         <Text style={styles.actionText}>
                             Farmers
@@ -340,9 +336,7 @@ export default function AadtiHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🤝
-                        </Text>
+                        <DashboardActionIcon name="handshake-outline" />
 
                         <Text style={styles.actionText}>
                             My Orders
@@ -417,7 +411,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 headerCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
         marginTop: 25,
@@ -535,7 +529,7 @@ headerCard: {
 
     statCard: {
         width: "48%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         borderRadius: 18,
 
@@ -578,7 +572,7 @@ headerCard: {
 
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         paddingTop: 20,
     },
 
@@ -615,7 +609,7 @@ headerCard: {
 
     // statCard: {
     //     width: "47%",
-    //     backgroundColor: "#fff",
+    //     backgroundColor: "#fcfffb",
     //     borderRadius: 18,
     //     padding: 20,
     //     marginBottom: 16,
@@ -640,7 +634,7 @@ headerCard: {
     actionCard: {
         width: "22%",
 
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         borderRadius: 15,
 
@@ -677,7 +671,7 @@ headerCard: {
     },
 
     chartContainer: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
         marginBottom: 100,
@@ -708,4 +702,5 @@ headerCard: {
 
 
 
+    ...dashboardStyles,
 });

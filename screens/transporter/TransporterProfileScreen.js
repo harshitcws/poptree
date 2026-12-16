@@ -107,7 +107,7 @@ export default function TransporterProfileScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   profileCard: {
     backgroundColor: "#0f766e",
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     marginHorizontal: 20,
     borderRadius: 15,
     padding: 15,

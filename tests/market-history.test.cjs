@@ -135,20 +135,22 @@ test('chart provides default selector, precise tooltip, single-point/empty/loadi
   const native = Object.fromEntries(['View','Text','TouchableOpacity','ActivityIndicator'].map(n=>[n,n]));
   native.StyleSheet = { create: s=>s };
   const Chart = load('components/MarketHistoryChart.js', { 'react-native':native, '@expo/vector-icons':{Ionicons:'Ionicons'},
-    'react-native-chart-kit':{LineChart:'LineChart'}, '../utils/marketHistory':helpers }).default;
+    'react-native-svg':{__esModule:true,default:'Svg',Circle:'Circle',Line:'Line',Path:'Path',Text:'SvgText'}, '../utils/marketHistory':helpers }).default;
   const changes = []; let retries = 0, screen;
   let history = {period:'15d',enabled:true,isLoading:true,isRefreshing:false,data:null,error:'',selectPeriod:p=>changes.push(p),refresh:()=>retries++};
   const render = async () => act(async()=>{if(screen)screen.update(React.createElement(Chart,{history}));else screen=create(React.createElement(Chart,{history}));});
   await render();
   try {
     assert.equal(screen.root.findAllByType('ActivityIndicator').length,1);
-    assert.equal(screen.root.findAllByType('LineChart').length,0);
+    assert.equal(screen.root.findAllByType('Svg').length,0);
     const radios=screen.root.findAllByType('TouchableOpacity'); assert.equal(radios.length,5);
     assert.equal(radios[0].props.accessibilityState.checked,true); await act(async()=>radios[4].props.onPress()); assert.deepEqual(changes,['5y']);
     history={...history,isLoading:false,data:helpers.normalizeMarketHistory(payload(),'15d',series)}; await render();
     const frame=screen.root.findAllByType('View').find(n=>n.props.onLayout); await act(async()=>frame.props.onLayout({nativeEvent:{layout:{width:280}}}));
-    const line=screen.root.findByType('LineChart'); assert.deepEqual(line.props.data.datasets[0].data,[1400.125]); assert.equal(line.props.bezier,true);
-    await act(async()=>line.props.onDataPointClick({index:0}));
+    const plot=screen.root.findAllByType('View').find(n=>n.props.onTouchEnd);
+    assert.ok(screen.root.findByType('Svg'));
+    assert.equal(screen.root.findAllByType('Circle').length,2);
+    await act(async()=>plot.props.onTouchEnd({nativeEvent:{locationX:100}}));
     const tooltip=screen.root.findByProps({testID:'market-rate-tooltip'});
     assert.match(tooltip.findAllByType('Text').map(n=>n.props.children).join(' '), /1,400.125/);
     const demoPayload=payload(); demoPayload.data.points[0].is_demo=true; demoPayload.data.points[0].source='simulated';
@@ -157,10 +159,10 @@ test('chart provides default selector, precise tooltip, single-point/empty/loadi
     assert.match(JSON.stringify(screen.toJSON()), /Simulated/);
     history={...history,data:helpers.normalizeMarketHistory(payload(),'15d',series)};await render();
     assert.doesNotMatch(JSON.stringify(screen.toJSON()), /Demo history|Simulated/);
-    history={...history,error:'Offline'};await render();assert.equal(screen.root.findAllByType('LineChart').length,1);
+    history={...history,error:'Offline'};await render();assert.equal(screen.root.findAllByType('Svg').length,1);
     await act(async()=>screen.root.findByProps({accessibilityLabel:'Retry market history'}).props.onPress());assert.equal(retries,1);
     history={...history,data:helpers.normalizeMarketHistory(payload('15d',[]),'15d',series),error:''};await render();
-    assert.equal(screen.root.findAllByType('LineChart').length,0);
+    assert.equal(screen.root.findAllByType('Svg').length,0);
     assert.match(JSON.stringify(screen.toJSON()), /No published rates/);
   } finally {await act(async()=>screen.unmount());}
 });

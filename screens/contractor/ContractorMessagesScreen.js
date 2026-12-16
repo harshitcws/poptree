@@ -93,14 +93,14 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         paddingTop: 60,
     },
 
     header: {
         fontSize: 28,
         fontWeight: "bold",
-        color: "#7c2d12",
+        color: "#145c32",
         paddingHorizontal: 20,
         marginBottom: 20,
     },
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     chatCard: {
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         marginHorizontal: 15,
         marginBottom: 12,
         borderRadius: 16,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
         width: 55,
         height: 55,
         borderRadius: 30,
-        backgroundColor: "#7c2d12",
+        backgroundColor: "#145c32",
         justifyContent: "center",
         alignItems: "center",
     },

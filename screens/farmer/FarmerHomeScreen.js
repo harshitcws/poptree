@@ -1,3 +1,7 @@
+import dashboardStyles from "../../components/dashboardStyles";
+import { BotanicalCorner } from "../../components/BotanicalDetails";
+import { DashboardActionIcon, DashboardSectionTitle } from "../../components/DashboardDetails";
+import MarketRateBanner from "../../components/MarketRateBanner";
 import {
     useEffect,
     useRef,
@@ -22,7 +26,6 @@ import NurseryListingsSlider from "../../components/NurseryListingsSlider";
 
 import useDashboardData from "../../hooks/useDashboardData";
 import DashboardFeedback from "../../components/DashboardFeedback";
-import { getDisplayPrice } from "../../utils/popwoodApi";
 
 // Temporarily hide only this shortcut; keep the bids screen and other entry points.
 const SHOW_MY_BIDS_QUICK_ACTION = false;
@@ -50,7 +53,6 @@ export default function FarmerHomeScreen({
     }, [dashboard.loaded.bids, dashboard.stats.activeBids, navigation]);
 
     const rate = dashboardData.primary_rate;
-    const ratePrice = getDisplayPrice(rate);
 
     return (
 
@@ -58,6 +60,7 @@ export default function FarmerHomeScreen({
 
             {/* HEADER */}
                 <View style={styles.headerCard}>
+                    <BotanicalCorner />
 
                     <Image
                         source={require("../../assets/images/PopTree_logo.png")}
@@ -91,8 +94,7 @@ export default function FarmerHomeScreen({
                             size="small"
                         />
                     ) : (
-                        <TouchableOpacity
-                            onPress={() =>
+                        <TouchableOpacity style={styles.headerAction} onPress={() =>
                                 navigation.navigate(
                                     "Notifications"
                                 )
@@ -129,22 +131,7 @@ export default function FarmerHomeScreen({
 
 {/* PRICE CARD */}
                 <DashboardFeedback errorMessage={dashboard.errorMessage} />
-                <TouchableOpacity
-                    style={styles.priceCard}
-                    activeOpacity={0.88}
-                    onPress={() => navigation.navigate("Market")}
-                >
-
-                    <Text style={styles.cardTitle}>
-                        {rate.title}
-                    </Text>
-
-                    <Text style={styles.price} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.78}>
-                        {ratePrice}
-                    </Text>
-
-
-                </TouchableOpacity>
+                <MarketRateBanner rate={rate} onPress={() => navigation.navigate("Market")} />
 
                 <NurseryListingsSlider
                     navigation={navigation}
@@ -154,9 +141,7 @@ export default function FarmerHomeScreen({
                 />
 
                 {/* QUICK ACTIONS */}
-                <Text style={styles.sectionTitle}>
-                    Quick Actions
-                </Text>
+                <DashboardSectionTitle>Quick Actions</DashboardSectionTitle>
 
                 <View style={styles.actionsContainer}>
 
@@ -171,9 +156,7 @@ export default function FarmerHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🌳
-                        </Text>
+                        <DashboardActionIcon name="leaf-outline" />
 
                         <Text style={styles.actionText}>
                             Add Tree Listing
@@ -189,9 +172,7 @@ export default function FarmerHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            📦
-                        </Text>
+                        <DashboardActionIcon name="albums-outline" />
 
                         <Text style={styles.actionText}>
                             My Listings
@@ -210,9 +191,7 @@ export default function FarmerHomeScreen({
                                 )
                             }
                         >
-                            <Text style={styles.actionEmoji}>
-                                💰
-                            </Text>
+                            <DashboardActionIcon name="wallet-outline" />
 
                             <Text style={styles.actionText}>
                                 My Bids
@@ -228,9 +207,7 @@ export default function FarmerHomeScreen({
                             navigation.navigate("Orders")
                         }
                     >
-                        <Text style={styles.actionEmoji}>
-                            🧾
-                        </Text>
+                        <DashboardActionIcon name="receipt-outline" />
 
                         <Text style={styles.actionText}>
                             My Booking
@@ -264,12 +241,12 @@ const styles = StyleSheet.create({
   },
 container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         paddingTop: 20,
     },
 
     headerCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
         marginTop: 25,
@@ -370,7 +347,7 @@ container: {
 
     actionCard: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 22,
         alignItems: "center",
@@ -390,7 +367,7 @@ container: {
     },
 
     overviewCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         marginHorizontal: 20,
         marginBottom: 16,
         borderRadius: 18,
@@ -414,4 +391,5 @@ container: {
 
 
 
+    ...dashboardStyles,
 });

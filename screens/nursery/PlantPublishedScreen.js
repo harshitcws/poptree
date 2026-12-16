@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         padding: 24,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     iconCircle: {
         width: 76,

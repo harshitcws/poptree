@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
+import PlantFlowProgress from "../../components/PlantFlowProgress";
+import usePlantDraft from "../../hooks/usePlantDraft";
 
 import {
     Alert,
@@ -9,17 +11,19 @@ import {
     TextInput,
     TouchableOpacity,
     Platform,
-    View,
 } from "react-native";
 
 export default function AddPlantScreen({
     navigation,
+    route,
 }) {
-    const [plantType, setPlantType] = useState("");
-    const [variety, setVariety] = useState("");
-    const [age, setAge] = useState("");
-    const [quantity, setQuantity] = useState("");
-    const [price, setPrice] = useState("");
+    const { draft, update, clear, flowKey } = usePlantDraft(route);
+    useEffect(() => () => clear(), [flowKey]);
+    const plantType = draft.plantType || "";
+    const variety = draft.variety || "";
+    const age = draft.age || "";
+    const quantity = String(draft.quantity || "");
+    const price = String(draft.price || "");
 
     const continueToLocation = () => {
         if (
@@ -34,16 +38,19 @@ export default function AddPlantScreen({
             );
             return;
         }
+        if (!/^\d+$/.test(quantity.trim()) || Number(quantity) <= 0 || !Number.isSafeInteger(Number(quantity)) || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+            Alert.alert("Check quantity and price", "Enter a whole quantity greater than zero and a price greater than zero.");
+            return;
+        }
 
-        navigation.navigate("PlantLocation", {
-            plantDraft: {
-                plantType,
-                variety,
-                age,
-                quantity,
-                price,
-            },
+        const plantDraft = update({
+            plantType: plantType.trim(),
+            variety: variety.trim(),
+            age: age.trim(),
+            quantity: quantity.trim(),
+            price: price.trim(),
         });
+        navigation.navigate("PlantLocation", { flowKey, plantDraft });
     };
 
     return (
@@ -58,21 +65,14 @@ export default function AddPlantScreen({
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "none"}
         >
-            <View style={styles.stepContainer}>
-                <View style={styles.activeStep}>
-                    <Text style={styles.stepText}>1</Text>
-                </View>
-                <View style={styles.step} />
-                <View style={styles.step} />
-                <View style={styles.step} />
-            </View>
+            <PlantFlowProgress current={1} />
 
             <Text style={styles.label}>Plant Type</Text>
             <TextInput
                 style={styles.input}
                 placeholder="Poplar Plants"
                 value={plantType}
-                onChangeText={setPlantType}
+                onChangeText={(value) => update({ plantType: value })}
             />
 
             <Text style={styles.label}>Variety</Text>
@@ -80,7 +80,7 @@ export default function AddPlantScreen({
                 style={styles.input}
                 placeholder="Poplar S-7"
                 value={variety}
-                onChangeText={setVariety}
+                onChangeText={(value) => update({ variety: value })}
             />
 
             <Text style={styles.label}>Plant Age</Text>
@@ -88,7 +88,7 @@ export default function AddPlantScreen({
                 style={styles.input}
                 placeholder="6-8 Months"
                 value={age}
-                onChangeText={setAge}
+                onChangeText={(value) => update({ age: value })}
             />
 
             <Text style={styles.label}>
@@ -99,7 +99,7 @@ export default function AddPlantScreen({
                 placeholder="5000"
                 keyboardType="number-pad"
                 value={quantity}
-                onChangeText={setQuantity}
+                onChangeText={(value) => update({ quantity: value })}
             />
 
             <Text style={styles.label}>
@@ -110,7 +110,7 @@ export default function AddPlantScreen({
                 placeholder="12"
                 keyboardType="decimal-pad"
                 value={price}
-                onChangeText={setPrice}
+                onChangeText={(value) => update({ price: value })}
             />
 
             <TouchableOpacity
@@ -128,7 +128,7 @@ export default function AddPlantScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
         marginTop: 10,
     },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 14,
         padding: 15,
         borderWidth: 1,

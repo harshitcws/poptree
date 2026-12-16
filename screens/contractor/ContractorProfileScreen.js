@@ -18,7 +18,7 @@ import {
 } from "../../utils/userRoleSession";
 
 const ROLE = "Contractor";
-const ACCENT_COLOR = "#7c2d12";
+const ACCENT_COLOR = "#145c32";
 const ACCOUNT_ITEMS = [
   { label: "Edit Profile", route: "ContractorEditProfile" },
   { label: "My Bids", route: "ContractorBids" },
@@ -82,10 +82,10 @@ export default function ContractorProfileScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   profileCard: {
-    backgroundColor: "#7c2d12",
+    backgroundColor: "#145c32",
     alignItems: "center",
     paddingTop: 60,
     paddingBottom: 30,
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     marginHorizontal: 20,
     borderRadius: 15,
     padding: 15,

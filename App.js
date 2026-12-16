@@ -7,6 +7,7 @@ import React, {
 import {
   ActivityIndicator,
   Platform,
+  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,14 +16,18 @@ import {
 import {
   SafeAreaProvider,
   SafeAreaView,
+  useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
 import { Ionicons } from "@expo/vector-icons";
+import BotanicalBackdrop from "./components/BotanicalBackdrop";
 
 import {
   CommonActions,
+  DefaultTheme,
   NavigationContainer,
 } from "@react-navigation/native";
+import { useHeaderHeight } from "@react-navigation/elements";
 
 import {
   createNativeStackNavigator,
@@ -176,6 +181,27 @@ import {
 } from "./utils/userRoleSession";
 
 const Stack = createNativeStackNavigator();
+const botanicalNavigationTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: "transparent", card: "transparent" },
+};
+
+const botanicalScreens = new WeakMap();
+function withBotanicalScreen(Screen) {
+  if (!botanicalScreens.has(Screen)) {
+    const WrappedScreen = (props) => {
+      const insets = useSafeAreaInsets();
+      const headerHeight = useHeaderHeight();
+      return (
+        <View style={{ flex: 1, paddingTop: ROUTES_WITHOUT_BACK_HEADER.has(props.route.name) ? insets.top : headerHeight }}>
+          <Screen {...props} />
+        </View>
+      );
+    };
+    botanicalScreens.set(Screen, WrappedScreen);
+  }
+  return botanicalScreens.get(Screen);
+}
 
 const PUBLIC_ROUTE_NAMES = new Set([
   "Dashboard",
@@ -288,7 +314,7 @@ function StackHeaderLeft({
       return;
     }
 
-    navigation.navigate("RoleSelection");
+    navigation.navigate("Login");
   };
 
   return (
@@ -337,7 +363,7 @@ export function NativeApp() {
         }
 
         hasResolved = true;
-        let routeName = "RoleSelection";
+        let routeName = "Login";
 
         if (user) {
           try {
@@ -396,7 +422,7 @@ export function NativeApp() {
         index: 0,
         routes: [
           {
-            name: "RoleSelection",
+            name: "Login",
           },
         ],
       })
@@ -452,7 +478,7 @@ export function NativeApp() {
     const routeName = navigationRef.current?.getCurrentRoute()?.name || null;
     setCurrentRouteName(routeName);
     if (ROLE_HOME_ROUTES.has(routeName)) setRoleHomeRoute(routeName);
-    else if (routeName === "RoleSelection") setRoleHomeRoute(null);
+    else if (routeName === "RoleSelection" || routeName === "Login") setRoleHomeRoute(null);
     guardProtectedRoute();
   };
 
@@ -461,13 +487,16 @@ export function NativeApp() {
 
   return (
     <SafeAreaProvider>
-      {demo ? <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 20, paddingVertical: 10, backgroundColor: "#dcfce7" }}>
+      <BotanicalBackdrop variant={currentRouteName === "Splash" ? "auth" : "dashboard"}>
+      <StatusBar barStyle="dark-content" translucent backgroundColor="transparent" />
+      {demo ? <SafeAreaView edges={["top"]} style={{ paddingHorizontal: 20, paddingVertical: 10, backgroundColor: "transparent" }}>
         <Text style={{ color: "#14532d", fontWeight: "700" }}>Demo access - {demo.role} - read-only</Text>
       </SafeAreaView> : null}
       <View style={{ flex: 1 }}>
       <View style={{ flex: 1, overflow: "hidden" }}>
       <NavigationContainer
         ref={navigationRef}
+        theme={botanicalNavigationTheme}
         style={{ flex: 1 }}
         onReady={handleNavigationChange}
         onStateChange={handleNavigationChange}
@@ -490,310 +519,309 @@ export function NativeApp() {
               headerBackTitle: "",
               headerTintColor: "#14532d",
               headerShadowVisible: false,
+              headerTransparent: true,
               headerStyle: {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "transparent",
               },
-              headerLeft: () => (
-                <StackHeaderLeft
-                  navigation={navigation}
-                />
-              ),
+              headerLeft: () => route.name === "Login" && !navigation.canGoBack()
+                ? null
+                : <StackHeaderLeft navigation={navigation} />,
               contentStyle: {
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "transparent",
               },
             };
           }}
         >
           <Stack.Screen
             name="Dashboard"
-            component={DashboardScreen}
+            component={withBotanicalScreen(DashboardScreen)}
           />
 
           {/* AUTH */}
-          <Stack.Screen name="DeleteAccount" component={AccountDeletionScreen} />
+          <Stack.Screen name="DeleteAccount" component={withBotanicalScreen(AccountDeletionScreen)} />
 
           <Stack.Screen
             name="Splash"
-            component={SplashScreen}
+            component={withBotanicalScreen(SplashScreen)}
           />
 
           <Stack.Screen
             name="Login"
-            component={LoginScreen}
+            component={withBotanicalScreen(LoginScreen)}
           />
 
           <Stack.Screen
             name="Otp"
-            component={OtpScreen}
+            component={withBotanicalScreen(OtpScreen)}
           />
 
           <Stack.Screen
             name="ProfileSetup"
-            component={ProfileSetupScreen}
+            component={withBotanicalScreen(ProfileSetupScreen)}
           />
 
           <Stack.Screen
             name="RoleSelection"
-            component={RoleSelectionScreen}
+            component={withBotanicalScreen(RoleSelectionScreen)}
           />
           <Stack.Screen
             name="Market"
-            component={MarketScreen}
+            component={withBotanicalScreen(MarketScreen)}
           />
 
           <Stack.Screen
             name="NurseryDirectory"
-            component={NurseryDirectoryScreen}
+            component={withBotanicalScreen(NurseryDirectoryScreen)}
           />
 
           <Stack.Screen
             name="Orders"
-            component={OrdersScreen}
+            component={withBotanicalScreen(OrdersScreen)}
           />
 
           {/* FARMER */}
 
           <Stack.Screen
             name="FarmerHome"
-            component={FarmerHomeScreen}
+            component={withBotanicalScreen(FarmerHomeScreen)}
           />
 
           <Stack.Screen
             name="AddTreeListing"
-            component={AddTreeListingScreen}
+            component={withBotanicalScreen(AddTreeListingScreen)}
           />
 
           <Stack.Screen
             name="FarmerProfile"
-            component={FarmerProfileScreen}
+            component={withBotanicalScreen(FarmerProfileScreen)}
           />
 
           <Stack.Screen
             name="FarmerBids"
-            component={FarmerBidsScreen}
+            component={withBotanicalScreen(FarmerBidsScreen)}
           />
 
           <Stack.Screen
             name="MyListings"
-            component={MyListingsScreen}
+            component={withBotanicalScreen(MyListingsScreen)}
           />
 
           <Stack.Screen
             name="EditProfile"
-            component={EditProfileScreen}
+            component={withBotanicalScreen(EditProfileScreen)}
           />
 
           <Stack.Screen
             name="ListingDetails"
-            component={ListingDetailsScreen}
+            component={withBotanicalScreen(ListingDetailsScreen)}
           />
 
           <Stack.Screen
             name="Notifications"
-            component={NotificationsScreen}
+            component={withBotanicalScreen(NotificationsScreen)}
           />
 
           <Stack.Screen
             name="Settings"
-            component={SettingsScreen}
+            component={withBotanicalScreen(SettingsScreen)}
           />
 
           <Stack.Screen
             name="FarmerMessages"
-            component={FarmerMessagesScreen}
+            component={withBotanicalScreen(FarmerMessagesScreen)}
           />
 
           {/* AADTI */}
 
           <Stack.Screen
             name="AadtiHome"
-            component={AadtiHomeScreen}
+            component={withBotanicalScreen(AadtiHomeScreen)}
           />
           <Stack.Screen
             name="AadtiProfile"
-            component={AadtiProfileScreen}
+            component={withBotanicalScreen(AadtiProfileScreen)}
           />
           <Stack.Screen
             name="AadtiEditProfile"
-            component={AadtiEditProfileScreen}
+            component={withBotanicalScreen(AadtiEditProfileScreen)}
           />
           <Stack.Screen
             name="CreateBill"
-            component={CreateBillScreen}
+            component={withBotanicalScreen(CreateBillScreen)}
           />
 
           <Stack.Screen
             name="Bills"
-            component={AadtiBillsScreen}
+            component={withBotanicalScreen(AadtiBillsScreen)}
           />
 
           <Stack.Screen
             name="Farmers"
-            component={AadtiFarmersScreen}
+            component={withBotanicalScreen(AadtiFarmersScreen)}
           />
 
           <Stack.Screen
             name="WonDeals"
-            component={AadtiWonDealsScreen}
+            component={withBotanicalScreen(AadtiWonDealsScreen)}
           />
 
           <Stack.Screen
             name="Reports"
-            component={AadtiReportsScreen}
+            component={withBotanicalScreen(AadtiReportsScreen)}
           />
 
           <Stack.Screen
             name="BillSuccess"
-            component={BillSuccessScreen}
+            component={withBotanicalScreen(BillSuccessScreen)}
           />
 
           {/* CONTRACTOR */}
 
           <Stack.Screen
             name="ContractorHome"
-            component={ContractorHomeScreen}
+            component={withBotanicalScreen(ContractorHomeScreen)}
           />
 
           <Stack.Screen
             name="ContractorBrowseListings"
-            component={ContractorBrowseListingsScreen}
+            component={withBotanicalScreen(ContractorBrowseListingsScreen)}
           />
 
           <Stack.Screen
             name="ContractorListingDetails"
-            component={ContractorListingDetailsScreen}
+            component={withBotanicalScreen(ContractorListingDetailsScreen)}
           />
 
           <Stack.Screen
             name="PlaceBid"
-            component={PlaceBidScreen}
+            component={withBotanicalScreen(PlaceBidScreen)}
           />
           <Stack.Screen
             name="ContractorBids"
-            component={ContractorBidsScreen}
+            component={withBotanicalScreen(ContractorBidsScreen)}
           />
 
           <Stack.Screen
             name="ContractorDeals"
-            component={OrdersScreen}
+            component={withBotanicalScreen(OrdersScreen)}
           />
 
           <Stack.Screen
             name="ContractorProfile"
-            component={ContractorProfileScreen}
+            component={withBotanicalScreen(ContractorProfileScreen)}
           />
 
           <Stack.Screen
             name="ContractorMessages"
-            component={ContractorMessagesScreen}
+            component={withBotanicalScreen(ContractorMessagesScreen)}
           />
 
           <Stack.Screen
             name="ContractorEditProfile"
-            component={ContractorEditProfileScreen}
+            component={withBotanicalScreen(ContractorEditProfileScreen)}
           />
 
           <Stack.Screen
             name="ContractorSettings"
-            component={ContractorSettingsScreen}
+            component={withBotanicalScreen(ContractorSettingsScreen)}
           />
 
           <Stack.Screen
             name="ContractorNotifications"
-            component={ContractorNotificationsScreen}
+            component={withBotanicalScreen(ContractorNotificationsScreen)}
           />
 
           {/* NURSERY */}
 
           <Stack.Screen
             name="NurseryHome"
-            component={NurseryHomeScreen}
+            component={withBotanicalScreen(NurseryHomeScreen)}
           />
 
           <Stack.Screen
             name="AddPlant"
-            component={AddPlantScreen}
+            component={withBotanicalScreen(AddPlantScreen)}
           />
 
           <Stack.Screen
             name="PlantLocation"
-            component={PlantLocationScreen}
+            component={withBotanicalScreen(PlantLocationScreen)}
           />
 
           <Stack.Screen
             name="PlantPhotos"
-            component={PlantPhotosScreen}
+            component={withBotanicalScreen(PlantPhotosScreen)}
           />
 
           <Stack.Screen
             name="PlantReview"
-            component={PlantReviewScreen}
+            component={withBotanicalScreen(PlantReviewScreen)}
           />
 
           <Stack.Screen
             name="PlantPublished"
-            component={PlantPublishedScreen}
+            component={withBotanicalScreen(PlantPublishedScreen)}
           />
 
           <Stack.Screen
             name="NurseryListings"
-            component={NurseryListingsScreen}
+            component={withBotanicalScreen(NurseryListingsScreen)}
           />
 
           <Stack.Screen
             name="NurseryOrders"
-            component={OrdersScreen}
+            component={withBotanicalScreen(OrdersScreen)}
           />
 
           <Stack.Screen
             name="NurseryMessages"
-            component={NurseryMessagesScreen}
+            component={withBotanicalScreen(NurseryMessagesScreen)}
           />
 
           <Stack.Screen
             name="NurseryProfile"
-            component={NurseryProfileScreen}
+            component={withBotanicalScreen(NurseryProfileScreen)}
           />
 
           <Stack.Screen
             name="NurseryEarnings"
-            component={NurseryEarningsScreen}
+            component={withBotanicalScreen(NurseryEarningsScreen)}
           />
 
           <Stack.Screen
             name="NurseryEditProfile"
-            component={NurseryEditProfileScreen}
+            component={withBotanicalScreen(NurseryEditProfileScreen)}
           />
 
           <Stack.Screen
             name="NurserySettings"
-            component={NurserySettingsScreen}
+            component={withBotanicalScreen(NurserySettingsScreen)}
           />
 
           <Stack.Screen
             name="NurseryNotifications"
-            component={NurseryNotificationsScreen}
+            component={withBotanicalScreen(NurseryNotificationsScreen)}
           />
 
           {/* TRANSPORTER */}
 
           <Stack.Screen
             name="TransporterHome"
-            component={TransporterHomeScreen}
+            component={withBotanicalScreen(TransporterHomeScreen)}
           />
 
-          <Stack.Screen name="TransporterTrips" component={TransporterTripsScreen} />
-          <Stack.Screen name="TransporterDeliveries" component={TransporterDeliveriesScreen} />
-          <Stack.Screen name="TransporterFuelReports" component={TransporterFuelReportsScreen} />
-          <Stack.Screen name="TransporterMessages" component={TransporterMessagesScreen} />
-          <Stack.Screen name="TransporterEarnings" component={TransporterEarningsScreen} />
-          <Stack.Screen name="TransporterProfile" component={TransporterProfileScreen} />
-          <Stack.Screen name="AddTrip" component={AddTripScreen} />
-          <Stack.Screen name="TransporterEditProfile" component={TransporterEditProfileScreen} />
-          <Stack.Screen name="TransporterSettings" component={TransporterSettingsScreen} />
+          <Stack.Screen name="TransporterTrips" component={withBotanicalScreen(TransporterTripsScreen)} />
+          <Stack.Screen name="TransporterDeliveries" component={withBotanicalScreen(TransporterDeliveriesScreen)} />
+          <Stack.Screen name="TransporterFuelReports" component={withBotanicalScreen(TransporterFuelReportsScreen)} />
+          <Stack.Screen name="TransporterMessages" component={withBotanicalScreen(TransporterMessagesScreen)} />
+          <Stack.Screen name="TransporterEarnings" component={withBotanicalScreen(TransporterEarningsScreen)} />
+          <Stack.Screen name="TransporterProfile" component={withBotanicalScreen(TransporterProfileScreen)} />
+          <Stack.Screen name="AddTrip" component={withBotanicalScreen(AddTripScreen)} />
+          <Stack.Screen name="TransporterEditProfile" component={withBotanicalScreen(TransporterEditProfileScreen)} />
+          <Stack.Screen name="TransporterSettings" component={withBotanicalScreen(TransporterSettingsScreen)} />
           <Stack.Screen
             name="TransporterNotifications"
-            component={TransporterNotificationsScreen}
+            component={withBotanicalScreen(TransporterNotificationsScreen)}
           />
 
         </Stack.Navigator>
@@ -808,6 +836,7 @@ export function NativeApp() {
         />
       ) : null}
       </View>
+      </BotanicalBackdrop>
     </SafeAreaProvider>
 
   );
@@ -848,7 +877,7 @@ loadingContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#eff6ee",
   },
 
 });

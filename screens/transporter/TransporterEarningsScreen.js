@@ -1,3 +1,4 @@
+import BotanicalSurface from "../../components/BotanicalSurface";
 import React, {
     useEffect,
     useState,
@@ -54,14 +55,14 @@ export default function TransporterEarningsScreen() {
             style={styles.container}
             contentContainerStyle={styles.content}
         >
-            <View style={styles.totalCard}>
+            <BotanicalSurface style={styles.totalCard}>
                 <Text style={styles.totalLabel}>
                     Net Earnings
                 </Text>
                 <Text style={styles.total}>
                     {money(net)}
                 </Text>
-            </View>
+            </BotanicalSurface>
             <View style={styles.card}>
                 <Text>Completed Trips</Text>
                 <Text style={styles.value}>
@@ -87,7 +88,7 @@ export default function TransporterEarningsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
         marginTop: 8,
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 20,
         borderRadius: 15,
         marginTop: 15,

@@ -85,7 +85,7 @@ export async function logoutAndRedirectToRoleSelection(
   } finally {
     navigation.reset({
       index: 0,
-      routes: [{ name: "RoleSelection" }],
+      routes: [{ name: "Login" }],
     });
   }
 }

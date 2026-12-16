@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import {
     ActivityIndicator,
@@ -11,6 +11,8 @@ import {
 
 import ListingMedia from "../../components/ListingMedia";
 import LocationWithMap from "../../components/LocationWithMap";
+import PlantFlowProgress from "../../components/PlantFlowProgress";
+import usePlantDraft from "../../hooks/usePlantDraft";
 import {
     createNurseryListing,
 } from "../../utils/firestoreData";
@@ -22,25 +24,28 @@ export default function PlantReviewScreen({
     navigation,
     route,
 }) {
-    const plantDraft = route?.params?.plantDraft || {};
+    const { draft: plantDraft, clear } = usePlantDraft(route);
     const [isPublishing, setIsPublishing] =
         useState(false);
+    const publishing = useRef(false);
     const mediaUri =
         plantDraft.mediaUri || plantDraft.imageUri;
 
     const publishListing = async () => {
-        if (isPublishing) {
+        if (publishing.current) {
             return;
         }
 
+        publishing.current = true;
         setIsPublishing(true);
 
         try {
             await createNurseryListing(plantDraft);
+            clear();
 
             navigation.reset({
-                index: 0,
-                routes: [{ name: "NurseryHome" }],
+                index: 1,
+                routes: [{ name: "NurseryHome" }, { name: "PlantPublished" }],
             });
         } catch (error) {
             Alert.alert(
@@ -48,6 +53,7 @@ export default function PlantReviewScreen({
                 getFirebaseErrorMessage(error)
             );
         } finally {
+            publishing.current = false;
             setIsPublishing(false);
         }
     };
@@ -57,6 +63,7 @@ export default function PlantReviewScreen({
             style={styles.container}
             contentContainerStyle={styles.content}
         >
+            <PlantFlowProgress current={4} />
             {mediaUri ? (
                 <ListingMedia
                     uri={mediaUri}
@@ -99,6 +106,7 @@ export default function PlantReviewScreen({
                     ? "Available"
                     : "Not available"}
             </Text>
+            {plantDraft.description ? <Text style={styles.item}>Description: {plantDraft.description}</Text> : null}
 
             <TouchableOpacity
                 style={[
@@ -123,7 +131,7 @@ export default function PlantReviewScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -137,7 +145,7 @@ const styles = StyleSheet.create({
         overflow: "hidden",
     },
     item: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 18,
         borderRadius: 12,
         marginTop: 12,

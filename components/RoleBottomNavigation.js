@@ -76,7 +76,7 @@ export default function RoleBottomNavigation({ navigationRef, roleHomeRoute, rou
             activeOpacity={0.8}
             onPress={() => navigationRef.current?.navigate(item.route)}
           >
-            <View style={item.action ? styles.actionButton : null}>
+            <View style={item.action ? styles.actionButton : [styles.tabIcon, active && styles.activeIcon]}>
               <Ionicons
                 name={item.icon}
                 size={item.action ? 30 : 23}
@@ -99,11 +99,11 @@ const styles = StyleSheet.create({
   bar: {
     minHeight: 78,
     paddingTop: 8,
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#e5e7eb",
+    borderTopColor: "#dceadc",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
@@ -126,6 +126,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  tabIcon: { width: 40, height: 30, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  activeIcon: { backgroundColor: "#def4e1" },
   actionButton: {
     width: 56,
     height: 56,

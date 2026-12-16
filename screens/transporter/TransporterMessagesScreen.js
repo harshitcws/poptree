@@ -45,8 +45,8 @@ export default function TransporterMessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, paddingTop: 60, backgroundColor: "#f5f5f5" },
+    container: { flex: 1, paddingTop: 60, backgroundColor: "transparent" },
     title: { fontSize: 28, fontWeight: "bold", paddingHorizontal: 20, color: "#0f766e" },
-    card: { backgroundColor: "#fff", padding: 18, borderRadius: 15, margin: 12 },
+    card: { backgroundColor: "#fcfffb", padding: 18, borderRadius: 15, margin: 12 },
     name: { fontWeight: "bold" }
 });

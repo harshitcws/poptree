@@ -1,3 +1,7 @@
+import BotanicalSurface from "../../components/BotanicalSurface";
+import dashboardStyles from "../../components/dashboardStyles";
+import { BotanicalCorner } from "../../components/BotanicalDetails";
+import { DashboardActionIcon, DashboardSectionTitle } from "../../components/DashboardDetails";
 
 import {
     ScrollView,
@@ -28,6 +32,7 @@ export default function TransporterHomeScreen({
 
             {/* HEADER */}
                 <View style={styles.headerCard}>
+                    <BotanicalCorner />
 
                     <Image
                         source={require("../../assets/images/PopTree_logo.png")}
@@ -55,8 +60,7 @@ export default function TransporterHomeScreen({
 
                     </View>
 
-                    <TouchableOpacity
-                        onPress={() =>
+                    <TouchableOpacity style={styles.headerAction} onPress={() =>
                             navigation.navigate(
                                 "TransporterNotifications"
                             )
@@ -85,7 +89,7 @@ export default function TransporterHomeScreen({
 
 {/* DELIVERY CARD */}
                 <DashboardFeedback isLoading={dashboard.isLoading} errorMessage={dashboard.errorMessage} color="#0f766e" />
-                <View style={styles.deliveryCard}>
+                <BotanicalSurface style={styles.deliveryCard}>
 
                     <View>
 
@@ -107,13 +111,11 @@ export default function TransporterHomeScreen({
                         🚚
                     </Text>
 
-                </View>
+                </BotanicalSurface>
 
                 {/* QUICK ACTIONS */}
 
-                <Text style={styles.sectionTitle}>
-                    Quick Actions
-                </Text>
+                <DashboardSectionTitle>Quick Actions</DashboardSectionTitle>
 
                 <View style={styles.actionsContainer}>
 
@@ -128,9 +130,7 @@ export default function TransporterHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🚛
-                        </Text>
+                        <DashboardActionIcon name="car-outline" />
 
                         <Text style={styles.actionText}>
                             Active Trips
@@ -149,9 +149,7 @@ export default function TransporterHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            📦
-                        </Text>
+                        <DashboardActionIcon name="albums-outline" />
 
                         <Text style={styles.actionText}>
                             Deliveries
@@ -170,9 +168,7 @@ export default function TransporterHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            ⛽
-                        </Text>
+                        <DashboardActionIcon name="speedometer-outline" />
 
                         <Text style={styles.actionText}>
                             Fuel Reports
@@ -191,9 +187,7 @@ export default function TransporterHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            ✉️
-                        </Text>
+                        <DashboardActionIcon name="mail-outline" />
 
                         <Text style={styles.actionText}>
                             Messages
@@ -210,9 +204,7 @@ export default function TransporterHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🧾
-                        </Text>
+                        <DashboardActionIcon name="receipt-outline" />
 
                         <Text style={styles.actionText}>
                             My Orders
@@ -304,12 +296,12 @@ const styles = StyleSheet.create({
   },
 container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         paddingTop: 60,
     },
 
     headerCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
         marginTop: 18,
@@ -423,7 +415,7 @@ container: {
 
     actionCard: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 22,
         alignItems: "center",
@@ -450,7 +442,7 @@ container: {
 
     overviewCard: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 20,
         marginBottom: 16,
@@ -472,4 +464,5 @@ container: {
 
 
 
+    ...dashboardStyles,
 });

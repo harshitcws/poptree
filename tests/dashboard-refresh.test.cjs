@@ -102,7 +102,8 @@ function fixture(role = "Farmer") {
     } }) };
   };
   const mocks = {
-    "react-native": { ...hostComponents, Alert: { alert: (...args) => f.alerts.push(args) }, StyleSheet: { create: (styles) => styles }, Dimensions: { get: () => ({ width: 390, height: 844 }) } },
+    "react-native-svg": { __esModule: true, default: "Svg", ...Object.fromEntries(["Svg", "G", "Path", "Circle", "Line", "Text", "Rect", "Defs", "LinearGradient", "Stop"].map((name) => [name, name])) },
+    "react-native": { useWindowDimensions: () => ({ width: 390, height: 844 }), StatusBar: { currentHeight: 24 }, Platform: { OS: "android", select: (options) => options.android ?? options.default }, ...hostComponents, Alert: { alert: (...args) => f.alerts.push(args) }, StyleSheet: { create: (styles) => styles }, Dimensions: { get: () => ({ width: 390, height: 844 }) } },
     "@expo/vector-icons": { Ionicons: "Ionicons" },
     "react-native-safe-area-context": { useSafeAreaInsets: () => ({ top: 24, bottom: 24, left: 0, right: 0 }) },
     "react-native-chart-kit": { BarChart: "BarChart", LineChart: "LineChart" },
@@ -149,7 +150,7 @@ function fixture(role = "Farmer") {
 const screenFiles = {
   Farmer: "screens/farmer/FarmerHomeScreen.js", Contractor: "screens/contractor/ContractorHomeScreen.js",
   Aadti: "screens/aadti/AadtiHomeScreen.js", Nursery: "screens/nursery/NurseryHomeScreen.js",
-  Transporter: "screens/transporter/TransporterHomeScreen.js", Public: "screens/auth/RoleSelectionScreen.js",
+  Transporter: "screens/transporter/TransporterHomeScreen.js",
   Market: "screens/MarketScreen.js",
 };
 
@@ -171,7 +172,16 @@ test("Farmer hides Messages and Overview, retains bottom Bids, and opens the Ord
     assert.ok(button("My Listings"));
     assert.equal(button("Messages"), undefined);
     await act(async () => button("My Booking").props.onPress());
-    await act(async () => button("Bids").props.onPress());
+    const BottomNavigation = f.load("components/RoleBottomNavigation.js").default;
+    let footer;
+    await act(async () => {
+      footer = create(React.createElement(BottomNavigation, {
+        roleHomeRoute: "FarmerHome", routeName: "FarmerHome",
+        navigationRef: { current: { navigate: (...args) => navigations.push(args) } },
+      }));
+    });
+    await act(async () => footer.root.findByProps({ accessibilityLabel: "Bids" }).props.onPress());
+    await act(async () => footer.unmount());
     assert.deepEqual(navigations, [["Orders"], ["FarmerBids"]]);
   } finally { await act(async () => screen.unmount()); }
 });
@@ -202,7 +212,7 @@ for (const [role, screenFile] of Object.entries(screenFiles)) {
     assert.ok(scroll(), "screen has a pull-to-refresh control");
     assert.equal(scroll().props.alwaysBounceVertical, true);
     const text = () => renderedText(screen.toJSON());
-    if (["Farmer", "Contractor", "Public", "Market"].includes(role)) assert.match(text(), /Rs 1,480 \/ Qtl/);
+    if (["Farmer", "Contractor", "Market"].includes(role)) assert.match(text(), /Rs 1,480 \/ Qtl/);
     const oldApiCount = f.apiReads.length;
     f.serverReads.length = 0;
     f.apiPrice = "1730";
@@ -232,14 +242,14 @@ for (const [role, screenFile] of Object.entries(screenFiles)) {
         assert.ok(ref.where.value === f.uid || (ref.collection === "nurseryListings" && ref.where.value === "active"));
       }
     } else assert.equal(f.serverReads.length, 0, "public screens never read private collections");
-    if (["Farmer", "Contractor", "Public", "Market"].includes(role)) assert.match(text(), /Rs 1,730 \/ Qtl/);
-    if (["Farmer", "Contractor", "Public"].includes(role)) assert.match(text(), /25 C/);
+    if (["Farmer", "Contractor", "Market"].includes(role)) assert.match(text(), /Rs 1,730 \/ Qtl/);
+    if (["Farmer", "Contractor", "Public"].includes(role)) assert.doesNotMatch(text(), /25 C/);
     if (["Farmer", "Contractor"].includes(role)) assert.match(text(), /Updated Nursery/);
     if (role === "Farmer") {
       assert.doesNotMatch(text(), /Bids Received|Active Listings|Overview|Messages/);
       assert.ok(f.alerts.some(([title]) => title === "New bid received"));
     }
-    if (role === "Contractor") { assert.match(text(), /Rs 5,200/); assert.match(text(), /2 Active Bids/); assert.match(text(), /2 Won Deals/); }
+    if (role === "Contractor") { assert.match(text(), /My Bids/); assert.match(text(), /My Orders/); }
     if (role === "Nursery") {
       assert.doesNotMatch(text(), /Loading|Pending Orders|Nursery Overview|Messages/);
       assert.match(text(), /Today's Plant Orders/);
@@ -279,7 +289,7 @@ test("Market refresh waits for history, preserves the selected period, and updat
   await act(async () => { f.waits.history.resolve(); await refresh; });
   assert.equal(scroll().props.refreshControl.props.refreshing, false);
   assert.equal(section().findByProps({ accessibilityLabel: "1 Year" }).props.accessibilityState.checked, true);
-  assert.deepEqual(screen.root.findByType("LineChart").props.data.datasets[0].data, [1999]);
+  assert.ok(section().findAllByType("Path").some((node) => typeof node.props.d === "string"));
   assert.match(renderedText(screen.toJSON()), /Rs 1,999 \/ Qtl/);
   assert.equal(f.serverReads.length, 0);
 });

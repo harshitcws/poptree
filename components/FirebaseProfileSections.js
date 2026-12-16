@@ -1,5 +1,7 @@
 import React from "react";
+import { Ionicons } from "@expo/vector-icons";
 import LocationMapButton from "./LocationMapButton";
+import { BotanicalArtwork } from "./BotanicalSurface";
 
 import {
   ActivityIndicator,
@@ -18,6 +20,8 @@ export function ProfileIdentityCard({
 }) {
   return (
     <View style={styles.identityCard}>
+      <BotanicalArtwork />
+      <View style={styles.identityTop}>
       {view.photoUrl ? (
         <Image
           source={{ uri: view.photoUrl }}
@@ -41,6 +45,7 @@ export function ProfileIdentityCard({
         </View>
       )}
 
+      <View style={styles.identityCopy}>
       <Text style={styles.identityName} numberOfLines={2}>
         {view.displayName}
       </Text>
@@ -49,15 +54,15 @@ export function ProfileIdentityCard({
         {view.phoneNumber}
       </Text>
 
+      </View>
+      </View>
       <View style={styles.locationRow}>
-        <Text style={styles.identityLocation} numberOfLines={2}>
-          {showLocationPin ? "\uD83D\uDCCD " : ""}
-          {view.location}
-        </Text>
+        {showLocationPin && <Ionicons name="location-outline" size={20} color="#e3f7e7" />}
+        <Text style={styles.identityLocation}>{view.location}</Text>
         <LocationMapButton
           location={view.location}
           size={18}
-          iconColor={accentColor}
+          iconColor="#166534"
           backgroundColor="#dcfce7"
           buttonStyle={styles.identityMapButton}
         />
@@ -159,7 +164,7 @@ export function ProfileDataState({
     if (isSignedOut || isRoleMismatch) {
       navigation.reset({
         index: 0,
-        routes: [{ name: "RoleSelection" }],
+        routes: [{ name: "Login" }],
       });
       return;
     }
@@ -196,32 +201,35 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 20,
     borderRadius: 24,
-    backgroundColor: "#fff",
-    alignItems: "center",
+    backgroundColor: "#087335",
+    overflow: "hidden",
+    alignItems: "stretch",
+    borderWidth: 1,
+    borderColor: "#19763f",
     shadowColor: "#10251a",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.07,
     shadowRadius: 12,
     elevation: 3,
   },
+  identityTop: { flexDirection: "row", alignItems: "center", gap: 14 },
+  identityCopy: { flex: 1 },
   identityAvatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     borderWidth: 3,
     borderColor: "#dcfce7",
     backgroundColor: "#f0fdf4",
   },
   identityName: {
-    marginTop: 12,
-    color: "#111827",
-    fontSize: 22,
-    lineHeight: 28,
+    color: "#ffffff",
+    fontSize: 21,
+    lineHeight: 27,
     fontWeight: "800",
-    textAlign: "center",
   },
-  identityPhone: { marginTop: 4, color: "#64748b", fontSize: 14 },
-  identityLocation: { flex: 1, color: "#475569", fontSize: 14, lineHeight: 20 },
+  identityPhone: { marginTop: 4, color: "#d9f3df", fontSize: 14 },
+  identityLocation: { flex: 1, color: "#f0fff2", fontSize: 14, lineHeight: 20 },
   identityMapButton: { width: 40, height: 40, borderRadius: 12, marginLeft: 8 },
   initialsAvatar: {
     alignItems: "center",
@@ -229,7 +237,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     overflow: "hidden",
   },
-  locationRow: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, marginTop: 12 },
+  locationRow: { width: "100%", flexDirection: "row", alignItems: "center", gap: 8, marginTop: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: "#82bd90" },
   initialsText: {
     fontSize: 32,
     fontWeight: "bold",

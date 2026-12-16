@@ -13,19 +13,28 @@ import {
     TouchableOpacity,
 } from "react-native";
 import * as Location from "expo-location";
+import PlantFlowProgress from "../../components/PlantFlowProgress";
+import usePlantDraft from "../../hooks/usePlantDraft";
+import CalendarDateField, { parseCalendarDate } from "../../components/CalendarDateField";
 
 export default function PlantLocationScreen({
     navigation,
     route,
 }) {
-    const plantDraft = route?.params?.plantDraft || {};
-    const [location, setLocation] = useState("");
-    const [description, setDescription] = useState("");
-    const [bookingStartDate, setBookingStartDate] =
-        useState("");
-    const [bookingEndDate, setBookingEndDate] =
-        useState("");
-    const [delivery, setDelivery] = useState(true);
+    const { draft, update, flowKey } = usePlantDraft(route);
+    const location = draft.location || "";
+    const description = draft.description || "";
+    const bookingStartDate = draft.bookingStartDate || "";
+    const bookingEndDate = draft.bookingEndDate || "";
+    const delivery = draft.delivery ?? true;
+    const setLocation = (value) => update({ location: value });
+    const setDescription = (value) => update({ description: value });
+    const setBookingStartDate = (value) => {
+        const start = parseCalendarDate(value);
+        const end = parseCalendarDate(bookingEndDate);
+        update({ bookingStartDate: value, ...(start && end && end < start ? { bookingEndDate: "" } : {}) });
+    };
+    const setBookingEndDate = (value) => update({ bookingEndDate: value });
     const [isDetectingLocation, setIsDetectingLocation] = useState(false);
 
     const detectLocation = async () => {
@@ -99,16 +108,14 @@ export default function PlantLocationScreen({
             return;
         }
 
-        navigation.navigate("PlantPhotos", {
-            plantDraft: {
-                ...plantDraft,
-                location,
-                description,
-                bookingStartDate,
-                bookingEndDate,
-                delivery,
-            },
+        const plantDraft = update({
+            location: location.trim(),
+            description: description.trim(),
+            bookingStartDate: bookingStartDate.trim(),
+            bookingEndDate: bookingEndDate.trim(),
+            delivery,
         });
+        navigation.navigate("PlantPhotos", { flowKey, plantDraft });
     };
 
     return (
@@ -122,6 +129,7 @@ export default function PlantLocationScreen({
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
         >
+            <PlantFlowProgress current={2} />
             <Text style={styles.label}>Nursery Location</Text>
             <TextInput
                 style={styles.input}
@@ -142,22 +150,17 @@ export default function PlantLocationScreen({
                 )}
             </TouchableOpacity>
 
-            <Text style={styles.label}>
-                Booking Start Date
-            </Text>
-            <TextInput
-                style={styles.input}
-                placeholder="10 Sep 2026"
+            <CalendarDateField
+                label="Booking Start Date"
                 value={bookingStartDate}
-                onChangeText={setBookingStartDate}
+                onChange={setBookingStartDate}
             />
 
-            <Text style={styles.label}>Booking End Date</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="30 Sep 2026"
+            <CalendarDateField
+                label="Booking End Date"
                 value={bookingEndDate}
-                onChangeText={setBookingEndDate}
+                onChange={setBookingEndDate}
+                minimumDate={bookingStartDate}
             />
 
             <Text style={styles.label}>Description</Text>
@@ -174,7 +177,7 @@ export default function PlantLocationScreen({
                     styles.deliveryToggle,
                     delivery && styles.deliveryToggleActive,
                 ]}
-                onPress={() => setDelivery((value) => !value)}
+                onPress={() => update({ delivery: !delivery })}
             >
                 <Text
                     style={[
@@ -201,7 +204,7 @@ export default function PlantLocationScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -213,7 +216,7 @@ const styles = StyleSheet.create({
         marginTop: 12,
     },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 15,
         borderRadius: 12,
         borderWidth: 1,
@@ -221,7 +224,7 @@ const styles = StyleSheet.create({
     },
     secondaryButton: {
         marginTop: 12,
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 12,
         borderWidth: 1,
         borderColor: "#bbf7d0",
@@ -243,7 +246,7 @@ const styles = StyleSheet.create({
         borderColor: "#bbf7d0",
         padding: 15,
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
     },
     deliveryToggleActive: {
         backgroundColor: "#dcfce7",

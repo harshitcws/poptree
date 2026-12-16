@@ -50,7 +50,7 @@ export default function ContractorBrowseListingsScreen({
             <View style={styles.centerState}>
                 <ActivityIndicator
                     size="large"
-                    color="#7c2d12"
+                    color="#145c32"
                 />
                 <Text style={styles.stateText}>
                     Loading active listings...
@@ -108,7 +108,7 @@ export default function ContractorBrowseListingsScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -118,14 +118,14 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     stateText: {
         marginTop: 12,
         color: "#555",
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 20,
         marginBottom: 15,
@@ -143,15 +143,15 @@ const styles = StyleSheet.create({
         marginTop: 10,
         fontSize: 20,
         fontWeight: "bold",
-        color: "#7c2d12",
+        color: "#145c32",
     },
     emptyCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 16,
         padding: 22,
     },
     emptyTitle: {
-        color: "#7c2d12",
+        color: "#145c32",
         fontSize: 18,
         fontWeight: "bold",
     },

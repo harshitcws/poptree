@@ -1,3 +1,8 @@
+import { BotanicalArtwork } from "../../components/BotanicalSurface";
+import dashboardStyles from "../../components/dashboardStyles";
+import { BotanicalCorner } from "../../components/BotanicalDetails";
+import { DashboardActionIcon, DashboardSectionTitle } from "../../components/DashboardDetails";
+import MarketRateBanner from "../../components/MarketRateBanner";
 
 import { useEffect, useRef } from "react";
 import {
@@ -58,6 +63,7 @@ export default function NurseryHomeScreen({
 
             {/* Keep the nursery dashboard header fixed while the content scrolls. */}
             <View style={styles.headerCard}>
+                    <BotanicalCorner />
                 <Image
                     source={require("../../assets/images/PopTree_logo.png")}
                     style={styles.headerLogo}
@@ -79,7 +85,7 @@ export default function NurseryHomeScreen({
                     </TouchableOpacity>
                 </View>
 
-                <TouchableOpacity
+                <TouchableOpacity style={styles.headerAction}
                     accessibilityRole="button"
                     accessibilityLabel="Notifications"
                     onPress={() => navigation.navigate("NurseryNotifications")}
@@ -95,13 +101,14 @@ export default function NurseryHomeScreen({
                 refreshControl={<RefreshControl refreshing={dashboard.isRefreshing} onRefresh={dashboard.refresh} colors={["#166534"]} tintColor="#166534" />}
                 contentContainerStyle={{ paddingBottom: 24 }}
             >
+                <MarketRateBanner rate={dashboard.dashboardData.primary_rate} onPress={() => navigation.navigate("Market")} />
                 {/* ORDERS CARD */}
                 <DashboardFeedback isLoading={dashboard.isLoading} errorMessage={dashboard.errorMessage} />
                 <TouchableOpacity
-                    style={styles.orderCard}
+                    style={[styles.orderCard, { overflow: "hidden" }]}
                     activeOpacity={0.88}
                     onPress={() => navigation.navigate("Orders")}
-                >
+                ><BotanicalArtwork />
 
                     <View>
 
@@ -126,9 +133,7 @@ export default function NurseryHomeScreen({
                 </TouchableOpacity>
 
                 {/* QUICK ACTIONS */}
-                <Text style={styles.sectionTitle}>
-                    Quick Actions
-                </Text>
+                <DashboardSectionTitle>Quick Actions</DashboardSectionTitle>
 
                 <View style={styles.actionsContainer}>
 
@@ -140,9 +145,7 @@ export default function NurseryHomeScreen({
                             )
                         }
                     >
-                        <Text style={styles.actionEmoji}>
-                            🌿
-                        </Text>
+                        <DashboardActionIcon name="flower-outline" />
 
                         <Text style={styles.actionText}>
                             Add Plant Listing
@@ -158,9 +161,7 @@ export default function NurseryHomeScreen({
                             )
                         }
                     >
-                        <Text style={styles.actionEmoji}>
-                            📦
-                        </Text>
+                        <DashboardActionIcon name="albums-outline" />
 
                         <Text style={styles.actionText}>
                             My Listings
@@ -175,9 +176,7 @@ export default function NurseryHomeScreen({
                         }
                     >
 
-                        <Text style={styles.actionEmoji}>
-                            🛒
-                        </Text>
+                        <DashboardActionIcon name="cart-outline" />
 
                         <Text style={styles.actionText}>
                             Orders
@@ -210,7 +209,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 headerCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
         marginTop: 50,
@@ -331,7 +330,7 @@ headerCard: {
 
     actionCard: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 22,
         alignItems: "center",
@@ -358,7 +357,7 @@ headerCard: {
 
     overviewCard: {
         width: "47%",
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         padding: 20,
         marginBottom: 16,
@@ -381,7 +380,7 @@ headerCard: {
         left: 0,
         right: 0,
 
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         flexDirection: "row",
         justifyContent: "space-around",
@@ -437,4 +436,5 @@ headerCard: {
         marginTop: -40,
     },
 
+    ...dashboardStyles,
 });

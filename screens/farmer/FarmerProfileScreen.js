@@ -36,7 +36,7 @@ export default function FarmerProfileScreen({ navigation }) {
   }
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <ProfileIdentityCard
         accentColor={ACCENT_COLOR}
         profileStyles={styles}
@@ -76,9 +76,10 @@ export default function FarmerProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  content: { paddingBottom: 24 },
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   profileCard: {
     backgroundColor: "#14532d",
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
   },
   name: {
     color: "#fff",
@@ -109,17 +110,20 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginTop: 25,
+    fontSize: 19,
+    color: "#203d2d",
+    fontWeight: "800",
+    marginTop: 22,
     marginBottom: 10,
     paddingHorizontal: 20,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#ffffff",
     marginHorizontal: 20,
-    borderRadius: 15,
-    padding: 15,
+    borderRadius: 20,
+    paddingHorizontal: 15,
+    borderWidth: 1,
+    borderColor: "#dce6d8",
   },
   item: {
     fontSize: 16,
@@ -135,16 +139,18 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   logoutButton: {
-    backgroundColor: "#d32f2f",
+    backgroundColor: "#fff7f5",
+    borderWidth: 1,
+    borderColor: "#efc9c2",
     marginHorizontal: 20,
-    marginTop: 20,
-    marginBottom: 120,
-    padding: 18,
-    borderRadius: 15,
+    marginTop: 4,
+    marginBottom: 16,
+    padding: 16,
+    borderRadius: 16,
     alignItems: "center",
   },
   logoutText: {
-    color: "#fff",
+    color: "#a53024",
     fontWeight: "bold",
     fontSize: 16,
   },

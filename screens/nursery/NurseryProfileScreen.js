@@ -82,7 +82,7 @@ export default function NurseryProfileScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   profileCard: {
     backgroundColor: "#166534",
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     marginHorizontal: 20,
     borderRadius: 15,
     padding: 15,

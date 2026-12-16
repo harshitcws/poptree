@@ -1,3 +1,4 @@
+import BotanicalSurface from "../../components/BotanicalSurface";
 import React, {
     useEffect,
     useState,
@@ -21,6 +22,7 @@ import {
     getFirebaseErrorMessage,
 } from "../../utils/firebaseAuth";
 
+import { Ionicons } from "@expo/vector-icons";
 import { formatTreePrice } from "../../utils/treeListingFormat";
 
 export default function MyListingsScreen({
@@ -112,6 +114,11 @@ export default function MyListingsScreen({
             style={styles.container}
             contentContainerStyle={styles.content}
         >
+            <BotanicalSurface style={styles.listIntro}>
+                <Text style={styles.introEyebrow}>YOUR INVENTORY</Text>
+                <Text style={styles.introTitle}>Tree listings</Text>
+                <Text style={styles.introText}>{listings.length} listings in your account</Text>
+            </BotanicalSurface>
             {errorMessage ? (
                 <View style={styles.errorCard}>
                     <Text style={styles.errorText}>
@@ -142,28 +149,26 @@ export default function MyListingsScreen({
                             activeOpacity={0.86}
                             onPress={() => openListing(item)}
                         >
-                            <Text style={styles.treeType}>
-                                {item.treeType}
-                            </Text>
-                            <Text style={styles.detail}>
-                                Trees: {item.trees}
-                            </Text>
-                            <Text style={styles.detail}>
-                                {item.expectedAmount != null ? "Expected Amount: " : "Rate: "}{formatTreePrice(item)}
-                            </Text>
-                            <Text
-                                style={[
-                                    styles.status,
-                                    item.status === "active" &&
-                                        styles.active,
-                                    item.status === "pending" &&
-                                        styles.pending,
-                                    item.status === "sold" &&
-                                        styles.sold,
-                                ]}
-                            >
-                                {status}
-                            </Text>
+                            <View style={styles.cardHeader}>
+                                <View style={styles.treeIcon}><Ionicons name="leaf-outline" size={22} color="#205c40" /></View>
+                                <View style={styles.titleWrap}>
+                                    <Text style={styles.treeType}>{item.treeType || "Tree listing"}</Text>
+                                    <Text style={styles.detail}>Tree listing</Text>
+                                </View>
+                                <View style={[styles.statusPill, item.status === "pending" && styles.pendingPill]}>
+                                    <Text style={[styles.status, item.status === "pending" && styles.pending]}>{status || "Unknown"}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.pricePanel}>
+                                <View style={styles.titleWrap}>
+                                    <Text style={styles.detail}>Trees</Text>
+                                    <Text style={styles.metric}>{item.trees}</Text>
+                                </View>
+                                <View style={styles.titleWrap}>
+                                    <Text style={styles.detail}>{item.expectedAmount != null ? "Expected amount" : "Rate"}</Text>
+                                    <Text style={styles.metric}>{formatTreePrice(item)}</Text>
+                                </View>
+                            </View>
 
                             <View style={styles.buttonRow}>
                                 <TouchableOpacity
@@ -185,7 +190,7 @@ export default function MyListingsScreen({
                                         confirmDelete(event, item)
                                     }
                                 >
-                                    <Text style={styles.buttonText}>
+                                    <Text style={[styles.buttonText, { color: "#a53024" }]}>
                                         Delete
                                     </Text>
                                 </TouchableOpacity>
@@ -201,7 +206,7 @@ export default function MyListingsScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -211,34 +216,42 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         padding: 24,
     },
     stateText: {
         marginTop: 12,
         color: "#555",
     },
+    listIntro: { backgroundColor: "#164c36", borderRadius: 22, padding: 18, marginBottom: 18 },
+    introEyebrow: { color: "#bee3c6", fontSize: 11, letterSpacing: 1.3, fontWeight: "700" },
+    introTitle: { color: "#fff", fontSize: 25, fontWeight: "800", marginTop: 4 },
+    introText: { color: "#d3e9d8", fontSize: 14, marginTop: 4 },
     card: {
-        backgroundColor: "#fff",
-        borderRadius: 16,
-        padding: 20,
-        marginBottom: 15,
-        elevation: 2,
+        backgroundColor: "#ffffff", borderRadius: 20, padding: 16, marginBottom: 14,
+        borderWidth: 1, borderColor: "#d8e5d5",
     },
+    cardHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
+    treeIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#e5f1e4", alignItems: "center", justifyContent: "center" },
+    titleWrap: { flex: 1 },
+    statusPill: { backgroundColor: "#e5f1e4", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
+    pendingPill: { backgroundColor: "#fef3c7" },
+    pricePanel: { flexDirection: "row", gap: 12, backgroundColor: "#f2f6ef", borderRadius: 14, padding: 12, marginTop: 14 },
+    metric: { color: "#205c40", fontSize: 17, fontWeight: "800", marginTop: 3 },
     treeType: {
-        fontSize: 22,
-        fontWeight: "bold",
-        color: "#111",
+        fontSize: 18,
+        fontWeight: "800",
+        color: "#183126",
     },
     detail: {
-        marginTop: 8,
-        color: "#555",
-        fontSize: 15,
+        marginTop: 2,
+        color: "#526458",
+        fontSize: 13,
     },
     status: {
-        marginTop: 10,
-        fontWeight: "bold",
-        fontSize: 15,
+        fontWeight: "700",
+        color: "#205c40",
+        fontSize: 12,
     },
     active: {
         color: "#15803d",
@@ -263,7 +276,9 @@ const styles = StyleSheet.create({
     },
     deleteButton: {
         flex: 1,
-        backgroundColor: "#dc2626",
+        backgroundColor: "#fff2ef",
+        borderWidth: 1,
+        borderColor: "#efc9c2",
         paddingVertical: 11,
         borderRadius: 10,
         alignItems: "center",
@@ -273,7 +288,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
     emptyCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 16,
         padding: 22,
         elevation: 1,

@@ -68,20 +68,20 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
         padding: 20,
     },
 
     title: {
         fontSize: 30,
         fontWeight: "bold",
-        color: "#7c2d12",
+        color: "#145c32",
         marginTop: 40,
         marginBottom: 20,
     },
 
     item: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 18,
         borderRadius: 14,
         marginBottom: 12,

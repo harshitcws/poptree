@@ -19,7 +19,7 @@ function fixture({ unavailable = false, demo = false } = {}) {
     return { status: "complete" };
   };
   const mocks = {
-    "react-native": { ...Object.fromEntries(["View", "Text", "TextInput", "TouchableOpacity", "Image", "ScrollView", "ActivityIndicator"].map((name) => [name, name])),
+    "react-native": { ...Object.fromEntries(["View", "Text", "TextInput", "TouchableOpacity", "Image", "ScrollView", "ActivityIndicator", "KeyboardAvoidingView"].map((name) => [name, name])),
       Platform: { OS: "android" }, StyleSheet: { create: (styles) => styles }, Linking: { openURL() {} } },
     "@expo/vector-icons": { Ionicons: "Icon" },
     "../utils/accountDeletionApi": { accountRequest },

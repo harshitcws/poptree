@@ -2,34 +2,34 @@ import React, { useState } from "react";
 
 import {
     Alert,
+    ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
-    View,
 } from "react-native";
 
 import * as ImagePicker from "expo-image-picker";
 
 import ListingMedia from "../../components/ListingMedia";
+import PlantFlowProgress from "../../components/PlantFlowProgress";
+import usePlantDraft from "../../hooks/usePlantDraft";
 
 export default function PlantPhotosScreen({
     navigation,
     route,
 }) {
-    const plantDraft = route?.params?.plantDraft || {};
-    const [media, setMedia] = useState({
-        uri:
-            plantDraft.mediaUri ||
-            plantDraft.imageUri ||
-            "",
-        type: plantDraft.mediaType || "image",
-        contentType:
-            plantDraft.mediaContentType ||
-            plantDraft.imageContentType ||
-            "",
-    });
+    const { draft, update, flowKey } = usePlantDraft(route);
+    const media = {
+        uri: draft.mediaUri || draft.imageUri || "",
+        type: draft.mediaType || "image",
+        contentType: draft.mediaContentType || draft.imageContentType || "",
+    };
+    const [isPicking, setIsPicking] = useState(false);
 
     const pickMedia = async () => {
+        if (isPicking) return;
+        setIsPicking(true);
+        try {
         const permission =
             await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -50,25 +50,35 @@ export default function PlantPhotosScreen({
             });
 
         if (!result.canceled) {
-            const asset = result.assets[0];
+            const asset = result.assets?.[0];
+            if (!asset?.uri) return;
 
-            setMedia({
-                uri: asset.uri,
-                type:
+            update({
+                mediaUri: asset.uri,
+                mediaType:
                     asset.type === "video"
                         ? "video"
                         : "image",
-                contentType: asset.mimeType || "",
+                mediaContentType: asset.mimeType || "",
             });
+        }
+        } catch (error) {
+            Alert.alert("Could not open media", "Please try selecting a photo or video again.");
+        } finally {
+            setIsPicking(false);
         }
     };
 
     return (
-        <View style={styles.container}>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <PlantFlowProgress current={3} />
+            <Text style={styles.heading}>Plant photos and video</Text>
+            <Text style={styles.hint}>Add a clear photo or video to help buyers see your plants.</Text>
             <TouchableOpacity
                 style={styles.uploadBox}
                 activeOpacity={0.84}
                 onPress={pickMedia}
+                disabled={isPicking}
             >
                 {media.uri ? (
                     <ListingMedia
@@ -84,38 +94,36 @@ export default function PlantPhotosScreen({
                     </Text>
                 )}
             </TouchableOpacity>
+            {media.uri ? <TouchableOpacity style={styles.changeButton} onPress={pickMedia} disabled={isPicking}>
+                <Text style={styles.uploadText}>Change media</Text>
+            </TouchableOpacity> : null}
 
             <TouchableOpacity
                 style={styles.button}
                 onPress={() =>
-                    navigation.navigate("PlantReview", {
-                        plantDraft: {
-                            ...plantDraft,
-                            mediaUri: media.uri,
-                            mediaType: media.type,
-                            mediaContentType:
-                                media.contentType,
-                        },
-                    })
+                    navigation.navigate("PlantReview", { flowKey, plantDraft: draft })
                 }
             >
                 <Text style={styles.buttonText}>
                     Review Listing
                 </Text>
             </TouchableOpacity>
-        </View>
+        </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 20,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
+    content: { padding: 20, paddingBottom: 50 },
+    heading: { color: "#172b1d", fontSize: 20, fontWeight: "800" },
+    hint: { color: "#536658", fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: 14 },
+    changeButton: { alignItems: "center", padding: 12 },
     uploadBox: {
         height: 220,
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 18,
         justifyContent: "center",
         alignItems: "center",

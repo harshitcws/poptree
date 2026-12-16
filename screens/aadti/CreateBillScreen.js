@@ -225,24 +225,24 @@ export default function CreateBillScreen({
 
 const styles = StyleSheet.create({
     input: {
-        backgroundColor: "#f9fafb",
+        backgroundColor: "#f4f8f2",
         padding: 15,
         borderRadius: 15,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: "#e5e7eb",
+        borderColor: "#d7e6d6",
     },
     row: {
         flexDirection: "row",
         justifyContent: "space-between",
     },
     smallInput: {
-        backgroundColor: "#f9fafb",
+        backgroundColor: "#f4f8f2",
         padding: 15,
         borderRadius: 15,
         width: "48%",
         borderWidth: 1,
-        borderColor: "#e5e7eb",
+        borderColor: "#d7e6d6",
     },
     summaryRow: {
         flexDirection: "row",

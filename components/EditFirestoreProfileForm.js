@@ -12,8 +12,10 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 
+import { Ionicons } from "@expo/vector-icons";
 import {
   ProfileDataState,
 } from "./FirebaseProfileSections";
@@ -204,6 +206,13 @@ export default function EditFirestoreProfileForm({
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
+      <View style={styles.intro}>
+        <View style={styles.introIcon}><Ionicons name="person-outline" size={23} color={accentColor} /></View>
+        <View style={styles.introCopy}>
+          <Text style={styles.introTitle}>Profile details</Text>
+          <Text style={styles.introText}>Update your account information.</Text>
+        </View>
+      </View>
       <Text style={styles.label}>
         Account Holder Name
       </Text>
@@ -240,6 +249,7 @@ export default function EditFirestoreProfileForm({
         value={profileState.profile.phoneNumber || ""}
         editable={false}
       />
+      <Text style={styles.hint}>This number is verified and cannot be edited here.</Text>
 
       <Text style={styles.label}>
         Locality / City
@@ -292,14 +302,21 @@ export default function EditFirestoreProfileForm({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
   content: {
     padding: 20,
     paddingBottom: 50,
   },
+  intro: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderRadius: 20, backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#dce6d8", marginBottom: 8 },
+  introIcon: { width: 44, height: 44, borderRadius: 15, backgroundColor: "#e5f1e4", alignItems: "center", justifyContent: "center" },
+  introCopy: { flex: 1 },
+  introTitle: { color: "#183629", fontSize: 20, fontWeight: "800" },
+  introText: { color: "#58695e", fontSize: 14, marginTop: 3 },
+  hint: { color: "#58695e", fontSize: 12, lineHeight: 17, marginTop: 6 },
   label: {
-    fontSize: 16,
+    color: "#203d2d",
+    fontSize: 14,
     fontWeight: "600",
     marginBottom: 8,
     marginTop: 12,
@@ -307,12 +324,15 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: "#fff",
     borderRadius: 14,
-    padding: 15,
+    paddingHorizontal: 15,
+    minHeight: 52,
+    color: "#183126",
+    fontSize: 16,
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: "#cddbc9",
   },
   readOnlyInput: {
-    backgroundColor: "#e5e7eb",
+    backgroundColor: "#e6ece3",
     color: "#64748b",
   },
   saveButton: {

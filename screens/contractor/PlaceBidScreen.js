@@ -96,11 +96,11 @@ export default function PlaceBidScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: { padding: 20, paddingBottom: 48, flexGrow: 1 },
     summaryCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 16,
         padding: 18,
         marginBottom: 22,
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     listingTitle: {
         fontSize: 20,
         fontWeight: "bold",
-        color: "#7c2d12",
+        color: "#145c32",
     },
     summaryText: {
         color: "#555",
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
         marginBottom: 9,
     },
     input: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 14,
         padding: 15,
         borderWidth: 1,
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     },
     button: {
         minHeight: 56,
-        backgroundColor: "#7c2d12",
+        backgroundColor: "#145c32",
         padding: 18,
         borderRadius: 14,
         marginTop: 20,

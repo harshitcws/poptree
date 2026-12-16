@@ -1,3 +1,4 @@
+import BotanicalSurface from "../components/BotanicalSurface";
 import React, {
   useEffect,
   useState,
@@ -53,6 +54,44 @@ function InfoChip({
         {label}
       </Text>
     </View>
+  );
+}
+
+function NurseryListItem({ nursery, onPress }) {
+  return (
+    <TouchableOpacity
+      style={styles.listItem}
+      activeOpacity={0.82}
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${nursery.nurseryName || "nursery"} listing`}
+      onPress={onPress}
+    >
+      <View style={styles.listTop}>
+        <View style={styles.logoCircle}>
+          <Ionicons name="leaf-outline" size={22} color="#14532d" />
+        </View>
+        <View style={styles.listHeading}>
+          <Text style={styles.nurseryName} numberOfLines={2}>{nursery.nurseryName || "Nursery"}</Text>
+          <Text style={styles.listVariety} numberOfLines={2}>{[nursery.plantType, nursery.variety].filter(Boolean).join(" · ")}</Text>
+        </View>
+        <View style={styles.listChevron}>
+          <Ionicons name="chevron-forward" size={18} color="#166534" />
+        </View>
+      </View>
+      <View style={styles.listMetrics}>
+        <Text style={styles.listPrice}>{money(nursery.price)} <Text style={styles.listUnit}>/ plant</Text></Text>
+        <View style={styles.stockBadge}>
+          <Ionicons name="cube-outline" size={14} color="#166534" />
+          <Text style={styles.stockText}>{Number(nursery.quantity || 0).toLocaleString("en-IN")} plants</Text>
+        </View>
+      </View>
+      {!!nursery.location && (
+        <View style={styles.listLocation}>
+          <Ionicons name="location-outline" size={16} color="#54745d" />
+          <Text style={styles.listMeta} numberOfLines={2}>{nursery.location}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
   );
 }
 
@@ -164,7 +203,8 @@ function NurseryDirectoryCard({
   );
 }
 
-export default function NurseryDirectoryScreen({ navigation }) {
+export default function NurseryDirectoryScreen({ navigation, route }) {
+  const nurseryId = route?.params?.nurseryId;
   const insets = useSafeAreaInsets();
   const { profile } = useCurrentUserProfile();
   const [nurseries, setNurseries] = useState([]);
@@ -229,6 +269,10 @@ export default function NurseryDirectoryScreen({ navigation }) {
     }
   };
 
+  const visibleNurseries = nurseryId
+    ? nurseries.filter((nursery) => nursery.id === nurseryId)
+    : nurseries;
+
   return (
     <>
       <ScrollView
@@ -241,18 +285,12 @@ export default function NurseryDirectoryScreen({ navigation }) {
           paddingBottom: 34 + insets.bottom,
         }}
       >
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryKicker}>
-            PopTree Nursery Network
-          </Text>
-          <Text style={styles.summaryTitle}>
-            {nurseries.length} listings available
-          </Text>
-          <Text style={styles.summaryText}>
-            Compare variety, price, stock, booking window,
-            delivery support, and contact details.
-          </Text>
-        </View>
+        {!nurseryId && (
+          <BotanicalSurface style={styles.summaryCard}>
+            <Text style={styles.summaryKicker}>PopTree Nursery Network</Text>
+            <Text style={styles.summaryTitle}>{nurseries.length} listings available</Text>
+          </BotanicalSurface>
+        )}
 
         {isLoading ? (
           <ActivityIndicator
@@ -273,11 +311,24 @@ export default function NurseryDirectoryScreen({ navigation }) {
           </View>
         ) : null}
 
-        {nurseries.map((nursery) => (
+        {!isLoading && nurseryId && visibleNurseries.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>Listing unavailable</Text>
+            <Text style={styles.emptyText}>This listing may have been removed.</Text>
+          </View>
+        ) : null}
+
+        {visibleNurseries.map((nursery) => nurseryId ? (
           <NurseryDirectoryCard
             key={nursery.id}
             nursery={nursery}
             onBook={setSelectedNursery}
+          />
+        ) : (
+          <NurseryListItem
+            key={nursery.id}
+            nursery={nursery}
+            onPress={() => navigation.push("NurseryDirectory", { nurseryId: nursery.id })}
           />
         ))}
       </ScrollView>
@@ -341,8 +392,32 @@ export default function NurseryDirectoryScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
+  listItem: {
+    backgroundColor: "#ffffff",
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#d9e7db",
+    elevation: 2,
+    shadowColor: "#183c25",
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  listTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  listHeading: { flex: 1 },
+  listVariety: { color: "#607285", fontSize: 14, marginTop: 3, fontWeight: "600" },
+  listChevron: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#eff8ee", alignItems: "center", justifyContent: "center" },
+  listMetrics: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 16 },
+  listPrice: { color: "#14532d", fontSize: 21, fontWeight: "800" },
+  listUnit: { fontSize: 13, fontWeight: "600", color: "#607285" },
+  stockBadge: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#e9f6e9", borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
+  stockText: { color: "#166534", fontSize: 12, fontWeight: "700" },
+  listLocation: { flexDirection: "row", alignItems: "flex-start", gap: 6, borderTopWidth: 1, borderTopColor: "#e8efe7", paddingTop: 10, marginTop: 12 },
+  listMeta: { flex: 1, color: "#526477", fontSize: 13, lineHeight: 19 },
   summaryCard: {
     backgroundColor: "#14532d",
     borderRadius: 18,
@@ -371,12 +446,12 @@ const styles = StyleSheet.create({
     marginTop: 30,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderRadius: 18,
     padding: 18,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
+    borderColor: "#d7e6d6",
   },
   cardImage: {
     width: "100%",
@@ -451,7 +526,7 @@ const styles = StyleSheet.create({
   infoChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#f4f8f2",
     borderRadius: 12,
     paddingVertical: 8,
     paddingHorizontal: 10,
@@ -483,7 +558,7 @@ const styles = StyleSheet.create({
   emptyCard: {
     padding: 22,
     borderRadius: 16,
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
   },
   emptyTitle: {
     color: "#14532d",
@@ -504,7 +579,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 420,
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderRadius: 18,
     padding: 20,
   },

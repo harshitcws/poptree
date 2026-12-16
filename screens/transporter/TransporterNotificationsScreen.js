@@ -139,12 +139,12 @@ const styles = StyleSheet.create({
 
     container: {
         flex: 1,
-        backgroundColor: "#F5F7FA",
+        backgroundColor: "transparent",
     },
 
     header: {
 
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         flexDirection: "row",
 
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
 
     card: {
 
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
 
         marginHorizontal: 20,
 

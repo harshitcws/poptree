@@ -255,7 +255,7 @@ export default function ListingDetailsScreen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     image: {
         width: "100%",
@@ -298,14 +298,14 @@ const styles = StyleSheet.create({
         marginBottom: 15,
     },
     bidCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         marginHorizontal: 20,
         borderRadius: 15,
         padding: 18,
         marginBottom: 12,
     },
     emptyBidCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         marginHorizontal: 20,
         borderRadius: 15,
         padding: 18,
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     emptyText: {
         color: "#555",

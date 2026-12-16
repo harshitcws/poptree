@@ -25,7 +25,8 @@ function fixture(screen, initial = {}, selectedRole = "Farmer", demoEnabled = fa
     },
   };
   for (const method of ["navigate", "replace", "reset"]) navigation[method] = (...args) => f.navigations.push([method, ...args]);
-  const native = Object.fromEntries(["View", "Text", "ScrollView", "TextInput", "Image", "TouchableOpacity", "ActivityIndicator"].map((name) => [name, name]));
+  const native = Object.fromEntries(["View", "Text", "ScrollView", "TextInput", "Image", "TouchableOpacity", "ActivityIndicator", "KeyboardAvoidingView"].map((name) => [name, name]));
+  native.Platform = { OS: "android" };
   native.StyleSheet = { create: (styles) => styles };
   native.Alert = { alert: (...args) => f.alerts.push(args) };
   native.AppState = { addEventListener: () => ({ remove() {} }) };
@@ -59,6 +60,10 @@ function fixture(screen, initial = {}, selectedRole = "Farmer", demoEnabled = fa
   vm.runInThisContext("(function(require,module,exports){" + code + "\n})", { filename })((name) => {
     if (name === "react-native") return native;
     if (name.endsWith("firebaseAuth")) return api;
+    if (name.endsWith("smsOtpAutofill")) return { subscribeToSmsOtp: () => () => {}, clearCapturedSmsOtp: () => {}, startSmsOtpAutofill: async () => false };
+    if (name.endsWith("LoginRolePicker")) return { default: () => null, __esModule: true };
+    if (name.endsWith("BotanicalSurface")) return { default: ({ children }) => children, __esModule: true };
+    if (name === "@expo/vector-icons") return { Ionicons: "Ionicons" };
     if (name.endsWith("DemoCredentials")) return { default: () => null, __esModule: true };
     if (name.endsWith("demoSession")) return {
       isDemoEnabled: () => demoEnabled,

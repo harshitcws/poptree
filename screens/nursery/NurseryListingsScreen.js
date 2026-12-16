@@ -156,7 +156,7 @@ export default function NurseryListingsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     content: {
         padding: 20,
@@ -166,10 +166,10 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f5f5f5",
+        backgroundColor: "transparent",
     },
     card: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         padding: 18,
         borderRadius: 15,
         marginBottom: 15,
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
         fontWeight: "700",
     },
     emptyCard: {
-        backgroundColor: "#fff",
+        backgroundColor: "#fcfffb",
         borderRadius: 15,
         padding: 22,
     },

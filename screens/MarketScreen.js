@@ -1,3 +1,4 @@
+import BotanicalSurface from "../components/BotanicalSurface";
 ﻿import {
   useCallback,
   useMemo,
@@ -144,7 +145,7 @@ export default function MarketScreen() {
         </View>
       ) : null}
 
-      <View style={styles.featureCard}>
+      <BotanicalSurface style={styles.featureCard}>
         <Text style={styles.featureLabel}>
           Today's Market Rate
         </Text>
@@ -157,7 +158,7 @@ export default function MarketScreen() {
               ? " - " + primaryRate.wood_type
               : "")}
         </Text>
-      </View>
+      </BotanicalSurface>
 
       <MarketHistoryChart history={history} dashboardLoading={isLoading} />
 
@@ -221,7 +222,7 @@ export default function MarketScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "transparent",
   },
 
   headerRow: {
@@ -311,12 +312,12 @@ const styles = StyleSheet.create({
   },
 
   rateCard: {
-    backgroundColor: "#fff",
+    backgroundColor: "#fcfffb",
     borderRadius: 18,
     padding: 18,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: "#e5e7eb",
+    borderColor: "#d7e6d6",
   },
 
   rateHeaderRow: {

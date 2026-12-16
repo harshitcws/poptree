@@ -62,12 +62,12 @@ export default function NurserySettingsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f5f5f5" },
+  container: { flex: 1, backgroundColor: "transparent" },
   content: { padding: 20, paddingBottom: 40 },
   dark: { backgroundColor: "#17221b" },
   darkItem: { backgroundColor: "#d1fae5" },
-  item: { backgroundColor: "#fff", padding: 18, borderRadius: 14, marginBottom: 12 },
-  itemRow: { backgroundColor: "#fff", paddingHorizontal: 18, paddingVertical: 9, borderRadius: 14, marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  item: { backgroundColor: "#fcfffb", padding: 18, borderRadius: 14, marginBottom: 12 },
+  itemRow: { backgroundColor: "#fcfffb", paddingHorizontal: 18, paddingVertical: 9, borderRadius: 14, marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   itemText: { fontSize: 16, fontWeight: "500", color: "#17221b" },
   darkText: { color: "#17221b" },
   logoutBtn: { backgroundColor: "#dc2626", padding: 18, borderRadius: 14, alignItems: "center", marginTop: 20 },
